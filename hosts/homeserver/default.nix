@@ -2,6 +2,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ./disko.nix
     ./services.nix
     ./bookorbit.nix
     ./arr.nix
@@ -38,7 +39,7 @@
 
   environment.systemPackages = [ pkgs.rsync ];
 
-  services.qemuGuest.enable = true;
+  zramSwap.enable = true;
   services.tailscale.enable = true;
   networking.firewall.trustedInterfaces = [ "tailscale0" ];
 

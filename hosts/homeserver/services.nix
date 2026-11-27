@@ -101,12 +101,6 @@
               description = "Service monitoring";
             };
           }
-          {
-            "Proxmox" = {
-              href = "https://pve:8006";
-              description = "VM host";
-            };
-          }
         ];
       }
     ];

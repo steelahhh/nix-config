@@ -38,6 +38,11 @@
     };
 
     vpn-confinement.url = "github:Maroka-chan/VPN-Confinement";
+
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -109,6 +114,7 @@
         };
         modules = [
           agenix.nixosModules.default
+          inputs.disko.nixosModules.disko
           inputs.vpn-confinement.nixosModules.default
           ./hosts/homeserver
         ];
