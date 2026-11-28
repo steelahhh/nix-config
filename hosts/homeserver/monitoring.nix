@@ -57,6 +57,7 @@ in
         (http "Soularr" "http://homeserver:8265")
         (http "digarr" "http://homeserver:5000")
         (http "YT Zero" "http://homeserver:3002/api/health")
+        (http "Glances" "http://localhost:61208/api/4/status")
         (http "Gatus" "http://localhost:3001")
       ];
       external-endpoints = [

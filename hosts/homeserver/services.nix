@@ -34,6 +34,17 @@
     enable = true;
     openFirewall = true;
     allowedHosts = "homeserver,homeserver:8082,localhost:8082";
+    widgets = [
+      {
+        resources = {
+          cpu = true;
+          memory = true;
+          disk = "/";
+          cputemp = true;
+          uptime = true;
+        };
+      }
+    ];
     services = [
       {
         "Media" = [
@@ -100,6 +111,26 @@
         ];
       }
       {
+        "System" = map ({ name, metric }: {
+          ${name} = {
+            href = "http://homeserver:61208";
+            widget = {
+              type = "glances";
+              url = "http://localhost:61208";
+              version = 4;
+              inherit metric;
+              chart = true;
+            };
+          };
+        }) [
+          { name = "CPU"; metric = "cpu"; }
+          { name = "Memory"; metric = "memory"; }
+          { name = "Network"; metric = "network:eno1"; }
+          { name = "Disk I/O"; metric = "disk:nvme0n1"; }
+          { name = "Top processes"; metric = "process"; }
+        ];
+      }
+      {
         "Admin" = [
           {
             "Gatus" = {
@@ -110,6 +141,11 @@
         ];
       }
     ];
+  };
+
+  services.glances = {
+    enable = true;
+    openFirewall = true;
   };
 
   # Serves Homepage at plain http://homeserver; Homepage's hardening blocks it from binding port 80 itself.
