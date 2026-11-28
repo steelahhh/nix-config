@@ -9,6 +9,7 @@
     ./usenet.nix
     ./soulseek.nix
     ./discovery.nix
+    ./ytzero.nix
     ./monitoring.nix
   ];
 

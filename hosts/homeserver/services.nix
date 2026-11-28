@@ -91,6 +91,12 @@
               description = "Music discovery";
             };
           }
+          {
+            "YT Zero" = {
+              href = "http://homeserver:3002";
+              description = "YouTube subscriptions";
+            };
+          }
         ];
       }
       {
