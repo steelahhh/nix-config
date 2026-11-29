@@ -89,6 +89,7 @@
           Media = [
             (app "Navidrome" 4533 "navidrome.svg" "Music")
             (app "BookOrbit" 3030 "bookorbit.png" "Books")
+            (app "AIOStreams" 8585 "jellyfin.svg" "Movies & shows")
             (app "YT Zero" 3002 "youtube.svg" "YouTube subscriptions")
           ];
         }

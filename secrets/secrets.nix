@@ -31,6 +31,10 @@ in
     ignis
     homeserver
   ];
+  "aiostreams-env.age".publicKeys = [
+    ignis
+    homeserver
+  ];
   "airvpn-wg.conf.age".publicKeys = [
     ignis
     homeserver
