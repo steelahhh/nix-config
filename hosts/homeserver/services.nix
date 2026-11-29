@@ -30,118 +30,95 @@
     3001
   ];
 
-  services.homepage-dashboard = {
-    enable = true;
-    openFirewall = true;
-    allowedHosts = "homeserver,homeserver:8082,localhost:8082";
-    widgets = [
-      {
-        resources = {
-          cpu = true;
-          memory = true;
-          disk = "/";
-          cputemp = true;
-          uptime = true;
+  services.homepage-dashboard =
+    let
+      app = name: port: icon: description: {
+        ${name} = {
+          href = "http://homeserver:${toString port}";
+          inherit icon description;
         };
-      }
-    ];
-    services = [
-      {
-        "Media" = [
-          {
-            "Navidrome" = {
-              href = "http://homeserver:4533";
-              description = "Music";
-            };
-          }
-          {
-            "BookOrbit" = {
-              href = "http://homeserver:3030";
-              description = "Books";
-            };
-          }
-          {
-            "Lidarr" = {
-              href = "http://homeserver:8686";
-              description = "Music automation";
-            };
-          }
-          {
-            "Prowlarr" = {
-              href = "http://homeserver:9696";
-              description = "Torrent/Usenet indexers (VPN)";
-            };
-          }
-          {
-            "Decypharr" = {
-              href = "http://homeserver:8282";
-              description = "Debrid / Usenet gateway";
-            };
-          }
-          {
-            "SABnzbd" = {
-              href = "http://homeserver:8080";
-              description = "Usenet downloads";
-            };
-          }
-          {
-            "slskd" = {
-              href = "http://homeserver:5030";
-              description = "Soulseek (VPN, download-only)";
-            };
-          }
-          {
-            "Soularr" = {
-              href = "http://homeserver:8265";
-              description = "Soulseek automation";
-            };
-          }
-          {
-            "digarr" = {
-              href = "http://homeserver:5000";
-              description = "Music discovery";
-            };
-          }
-          {
-            "YT Zero" = {
-              href = "http://homeserver:3002";
-              description = "YouTube subscriptions";
-            };
-          }
-        ];
-      }
-      {
-        "System" = map ({ name, metric }: {
-          ${name} = {
-            href = "http://homeserver:61208";
-            widget = {
-              type = "glances";
-              url = "http://localhost:61208";
-              version = 4;
-              inherit metric;
-              chart = true;
-            };
+      };
+      glances = name: metric: {
+        ${name} = {
+          href = "http://homeserver:61208";
+          widget = {
+            type = "glances";
+            url = "http://localhost:61208";
+            version = 4;
+            inherit metric;
+            chart = true;
           };
-        }) [
-          { name = "CPU"; metric = "cpu"; }
-          { name = "Memory"; metric = "memory"; }
-          { name = "Network"; metric = "network:eno1"; }
-          { name = "Disk I/O"; metric = "disk:nvme0n1"; }
-          { name = "Top processes"; metric = "process"; }
-        ];
-      }
-      {
-        "Admin" = [
-          {
-            "Gatus" = {
-              href = "http://homeserver:3001";
-              description = "Service monitoring";
-            };
-          }
-        ];
-      }
-    ];
-  };
+        };
+      };
+    in
+    {
+      enable = true;
+      openFirewall = true;
+      allowedHosts = "homeserver,homeserver:8082,localhost:8082";
+      settings = {
+        title = "homeserver";
+        theme = "dark";
+        color = "slate";
+        headerStyle = "clean";
+        cardBlur = "md";
+        hideVersion = true;
+        layout = {
+          Media.style = "row";
+          Media.columns = 3;
+          Downloads.style = "row";
+          Downloads.columns = 4;
+          System.style = "row";
+          System.columns = 5;
+          Admin.style = "row";
+          Admin.columns = 1;
+        };
+      };
+      widgets = [
+        {
+          resources = {
+            cpu = true;
+            memory = true;
+            disk = "/";
+            cputemp = true;
+            uptime = true;
+          };
+        }
+      ];
+      services = [
+        {
+          Media = [
+            (app "Navidrome" 4533 "navidrome.svg" "Music")
+            (app "BookOrbit" 3030 "bookorbit.png" "Books")
+            (app "YT Zero" 3002 "youtube.svg" "YouTube subscriptions")
+          ];
+        }
+        {
+          Downloads = [
+            (app "Lidarr" 8686 "lidarr.svg" "Music automation")
+            (app "Prowlarr" 9696 "prowlarr.svg" "Torrent/Usenet indexers (VPN)")
+            (app "SABnzbd" 8080 "sabnzbd.svg" "Usenet downloads")
+            (app "Decypharr" 8282 "mdi-cloud-download" "Debrid / Usenet gateway")
+            (app "slskd" 5030 "slskd.svg" "Soulseek (VPN, download-only)")
+            (app "Soularr" 8265 "soulseek.png" "Soulseek automation")
+            (app "digarr" 5000 "mdi-compass-outline" "Music discovery")
+          ];
+        }
+        {
+          System = [
+            (glances "CPU" "cpu")
+            (glances "Memory" "memory")
+            (glances "Network" "network:eno1")
+            (glances "Disk I/O" "disk:nvme0n1")
+            (glances "Top processes" "process")
+          ];
+        }
+        {
+          Admin = [
+            (app "Gatus" 3001 "gatus.svg" "Service monitoring")
+          ];
+        }
+      ];
+    };
 
   services.glances = {
     enable = true;
