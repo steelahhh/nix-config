@@ -5,6 +5,7 @@
     ./disko.nix
     ./services.nix
     ./bookorbit.nix
+    ./aiostreams.nix
     ./arr.nix
     ./usenet.nix
     ./soulseek.nix
