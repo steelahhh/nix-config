@@ -49,6 +49,7 @@ in
         (http "ntfy" "http://localhost:2586/v1/health")
         (http "Navidrome" "http://homeserver:4533")
         (http "AIOStreams" "http://homeserver:8585/jellyfin/System/Info/Public")
+        (http "Remux" "http://homeserver:8096/health")
         (http "BookOrbit" "http://homeserver:3030")
         (http "Lidarr" "http://homeserver:8686")
         (http "Prowlarr" "http://homeserver:9696")
