@@ -51,6 +51,17 @@
   services.tailscale.enable = true;
   networking.firewall.trustedInterfaces = [ "tailscale0" ];
 
+  services.avahi = {
+    enable = true;
+    openFirewall = true;
+    allowInterfaces = [ "eno1" ];
+    publish = {
+      enable = true;
+      addresses = true;
+      userServices = true;
+    };
+  };
+
   system.autoUpgrade = {
     enable = true;
     flake = "github:steelahhh/nix-config#homeserver";
