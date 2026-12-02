@@ -80,7 +80,7 @@
         ];
       };
 
-      nixosConfigurations."ignis" = nixpkgs.lib.nixosSystem {
+      nixosConfigurations."nixie" = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         specialArgs = {
           self = inputs.self;

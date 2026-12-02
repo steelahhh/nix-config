@@ -8,8 +8,17 @@
   boot.loader.efi.canTouchEfiVariables = true;
 
   networking = {
-    hostName = "ignis";
+    hostName = "nixie";
     networkmanager.enable = true;
+  };
+
+  services.avahi = {
+    enable = true;
+    openFirewall = true;
+    publish = {
+      enable = true;
+      addresses = true;
+    };
   };
 
   time.timeZone = "Europe/Oslo";
