@@ -1,8 +1,32 @@
-{ username, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  username,
+  ...
+}:
+let
+  lanIp = (lib.head config.networking.interfaces.eno1.ipv4.addresses).address;
+in
 {
   systemd.tmpfiles.rules = [
     "d /srv/music/playlists 0775 ${username} users -"
   ];
+
+  systemd.services = lib.mapAttrs' (
+    name: _:
+    lib.nameValuePair "avahi-alias-${name}" {
+      description = "mDNS alias ${name}.local";
+      after = [ "avahi-daemon.service" ];
+      requires = [ "avahi-daemon.service" ];
+      wantedBy = [ "multi-user.target" ];
+      serviceConfig = {
+        ExecStart = "${pkgs.avahi}/bin/avahi-publish -a -R ${name}.local ${lanIp}";
+        Restart = "always";
+        RestartSec = 5;
+      };
+    }
+  ) { books = null; jellyfin = null; music = null; };
 
   services.navidrome = {
     enable = true;
@@ -130,6 +154,9 @@
   services.caddy = {
     enable = true;
     virtualHosts."http://homeserver".extraConfig = "reverse_proxy localhost:8082";
+    virtualHosts."http://books.local".extraConfig = "reverse_proxy localhost:3030";
+    virtualHosts."http://jellyfin.local".extraConfig = "reverse_proxy localhost:8585";
+    virtualHosts."http://music.local".extraConfig = "reverse_proxy localhost:4533";
   };
 
   # Password is separate from the login: sudo smbpasswd -a sasha
