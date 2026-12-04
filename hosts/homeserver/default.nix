@@ -13,6 +13,7 @@
     ./discovery.nix
     ./ytzero.nix
     ./monitoring.nix
+    ./audiomuse.nix
   ];
 
   boot.loader.systemd-boot.enable = true;

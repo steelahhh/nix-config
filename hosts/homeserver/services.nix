@@ -31,9 +31,10 @@ in
   services.navidrome = {
     enable = true;
     openFirewall = true;
-    withPlugins = p: [ p.listenbrainz-daily-playlist ];
+    withPlugins = p: [ p.listenbrainz-daily-playlist p.audiomuseai ];
     settings = {
       Address = "0.0.0.0";
+      Agents = "audiomuseai,lastfm,spotify";
       Port = 4533;
       MusicFolder = "/srv/music";
       PlaylistsPath = "/srv/music/playlists";
@@ -112,6 +113,7 @@ in
         {
           Media = [
             (app "Navidrome" 4533 "navidrome.svg" "Music")
+            (app "AudioMuse" 8000 "mdi-waveform" "Sonic similarity")
             (app "BookOrbit" 3030 "bookorbit.png" "Books")
             (app "AIOStreams" 8585 "jellyfin.svg" "Movies & shows")
             (app "Remux" 8096 "jellyfin.svg" "Movies & shows")
