@@ -47,4 +47,8 @@ in
     ignis
     homeserver
   ];
+  "audiomuse-env.age".publicKeys = [
+    ignis
+    homeserver
+  ];
 }
