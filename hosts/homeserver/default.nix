@@ -56,11 +56,11 @@
   services.avahi = {
     enable = true;
     openFirewall = true;
-    allowInterfaces = [ "eno1" ];
-    publish = {
-      enable = true;
-      addresses = true;
-      userServices = true;
+    settings.server.allow-interfaces = [ "eno1" ];
+    settings.publish = {
+      disable-publishing = false;
+      disable-user-service-publishing = false;
+      publish-addresses = true;
     };
   };
 
