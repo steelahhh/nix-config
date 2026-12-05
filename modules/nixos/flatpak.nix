@@ -11,6 +11,7 @@ in
 {
   services.flatpak = {
     enable = true;
+    runWithoutGui = true;
     remotes = {
       "flathub" = "https://dl.flathub.org/repo/flathub.flatpakrepo";
     };

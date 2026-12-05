@@ -91,6 +91,15 @@
           {
             nixpkgs.overlays = [
               helium-flake.overlays.default
+              # spdx/language-docker bounds predate GHC 9.12's Cabal-syntax 3.14/time 1.14; drop until nixpkgs catches up.
+              (final: prev: {
+                haskellPackages = prev.haskellPackages.override {
+                  overrides = hfinal: hprev: {
+                    spdx = final.haskell.lib.compose.doJailbreak hprev.spdx;
+                    language-docker = final.haskell.lib.compose.doJailbreak hprev.language-docker;
+                  };
+                };
+              })
             ];
           }
           nix-flatpak.nixosModules.default
