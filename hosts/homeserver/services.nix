@@ -34,7 +34,7 @@ in
     withPlugins = p: [ p.listenbrainz-daily-playlist p.audiomuseai ];
     settings = {
       Address = "0.0.0.0";
-      Agents = "audiomuseai,lastfm,spotify";
+      Agents = "audiomuseai,listenbrainz";
       Port = 4533;
       MusicFolder = "/srv/music";
       PlaylistsPath = "/srv/music/playlists";
