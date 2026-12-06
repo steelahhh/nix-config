@@ -71,6 +71,13 @@ async def navigate(url: str, budget_s: float) -> tuple[str, str]:
     return await poll(page, deadline)
 
 
+async def park() -> None:
+    try:
+        await state["page"].goto("about:blank", timeout=10_000)
+    except Exception:
+        pass
+
+
 async def solve(url: str, budget_s: float) -> dict:
     async with lock:
         pending = state["pending"]
@@ -86,11 +93,13 @@ async def solve(url: str, budget_s: float) -> dict:
         page = state["page"]
         cookies = await state["context"].cookies()
         user_agent = await page.evaluate("navigator.userAgent")
+        response_url = page.url
+        await park()
         return {
             "status": "ok",
             "message": "Success",
             "solution": {
-                "url": page.url,
+                "url": response_url,
                 "status": 200,
                 "cookies": [{"name": c["name"], "value": c["value"]} for c in cookies],
                 "userAgent": user_agent,
@@ -104,6 +113,7 @@ async def warm() -> None:
         async with lock:
             verdict, _ = await navigate(WARM_URL, MAX_WAIT_S)
             print(f"[ddg-fetcher] warm-up {WARM_URL}: {verdict}", flush=True)
+            await park()
     except Exception as exc:
         print(f"[ddg-fetcher] warm-up failed (first request will solve): {exc}", flush=True)
 
