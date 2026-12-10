@@ -7,6 +7,9 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
+  # VRAM preservation fails to allocate system memory at suspend without a disk fallback, killing HDMI on resume
+  boot.kernelParams = [ "nvidia.NVreg_TemporaryFilePath=/var/tmp" ];
+
   networking = {
     hostName = "nixie";
     networkmanager.enable = true;
