@@ -90,6 +90,7 @@ in
     };
     environmentFiles = [ config.age.secrets.lidarr-env.path ];
   };
+  systemd.services.lidarr.unitConfig.RequiresMountsFor = [ "/srv/music" ];
 
   networking.firewall.allowedTCPPorts = [
     8282
