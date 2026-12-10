@@ -62,9 +62,12 @@ in
         (http "AudioMuse" "http://homeserver:8000")
         (http "Glances" "http://localhost:61208/api/4/status")
         (http "Gatus" "http://localhost:3001")
+        { name = "attic"; group = "services"; url = "tcp://attic:2049";
+          interval = "5m"; conditions = [ "[CONNECTED] == true" ]; alerts = [ { type = "ntfy"; } ]; }
       ];
       external-endpoints = [
         (heartbeat "vpn-tunnel" "30m")
+        (heartbeat "nas-mounts" "1h")
       ];
     };
   };
@@ -81,6 +84,25 @@ in
     timerConfig = {
       OnBootSec = "5m";
       OnUnitActiveSec = "10m";
+    };
+  };
+
+  systemd.services.nas-mounts-check = lib.recursiveUpdate (report "jobs_nas-mounts") {
+    serviceConfig.Type = "oneshot";
+    script = ''
+      for p in /srv/music /srv/photos /srv/nextcloud /srv/slskd-share /srv/archive; do
+        ls "$p" > /dev/null
+        ${pkgs.util-linux}/bin/mountpoint -q "$p"
+      done
+      [ "$(${pkgs.coreutils}/bin/df --output=pcent /srv/music | tail -1 | tr -dc 0-9)" -lt 90 ]
+      ${config.systemd.package}/bin/systemctl start --no-block navidrome lidarr slskd
+    '';
+  };
+  systemd.timers.nas-mounts-check = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "5m";
+      OnUnitActiveSec = "15m";
     };
   };
 }

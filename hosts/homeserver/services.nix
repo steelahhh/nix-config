@@ -9,10 +9,6 @@ let
   lanIp = (lib.head config.networking.interfaces.eno1.ipv4.addresses).address;
 in
 {
-  systemd.tmpfiles.rules = [
-    "d /srv/music/playlists 0775 ${username} users -"
-  ];
-
   systemd.services = lib.mapAttrs' (
     name: _:
     lib.nameValuePair "avahi-alias-${name}" {
@@ -26,7 +22,10 @@ in
         RestartSec = 5;
       };
     }
-  ) { books = null; jellyfin = null; music = null; };
+  ) { books = null; jellyfin = null; music = null; }
+  // {
+    navidrome.unitConfig.RequiresMountsFor = [ "/srv/music" ];
+  };
 
   services.navidrome = {
     enable = true;
@@ -38,9 +37,11 @@ in
       Port = 4533;
       MusicFolder = "/srv/music";
       PlaylistsPath = "/srv/music/playlists";
+      # The music folder is on NFS; inotify gets no events from it.
+      Scanner.WatcherWait = 0;
+      Scanner.Schedule = "@every 1h";
     };
   };
-
   # iOS can only be woken through ntfy.sh; only a hash of the message ID passes through.
   services.ntfy-sh = {
     enable = true;
@@ -103,7 +104,7 @@ in
           resources = {
             cpu = true;
             memory = true;
-            disk = "/";
+            disk = [ "/" "/srv/music" ];
             cputemp = true;
             uptime = true;
           };
@@ -177,7 +178,6 @@ in
         };
       in
       {
-        music = share "/srv/music";
         books = share "/srv/books";
       };
   };

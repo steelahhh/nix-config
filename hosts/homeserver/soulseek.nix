@@ -28,12 +28,12 @@ in
     enable = true;
     vpnNamespace = "airvpn";
   };
+  systemd.services.slskd.unitConfig.RequiresMountsFor = [ "/srv/slskd-share" ];
 
   systemd.tmpfiles.rules = [
     "d /var/lib/soularr 0750 ${username} users -"
     "d /srv/downloads/slskd 0775 ${username} users -"
     "d /srv/downloads/slskd-incomplete 0775 ${username} users -"
-    "d /srv/slskd-share 0775 ${username} users -"
   ];
 
   virtualisation.oci-containers.containers.soularr = {

@@ -3,6 +3,7 @@
   imports = [
     ./hardware-configuration.nix
     ./disko.nix
+    ./storage.nix
     ./services.nix
     ./bookorbit.nix
     ./aiostreams.nix
@@ -74,7 +75,6 @@
   };
 
   systemd.tmpfiles.rules = [
-    "d /srv/music 0775 ${username} users -"
     "d /srv/books 2775 ${username} users -"
     "d /srv/backups 0755 root root -"
   ];
