@@ -51,4 +51,8 @@ in
     ignis
     homeserver
   ];
+  "restic-password.age".publicKeys = [
+    ignis
+    homeserver
+  ];
 }

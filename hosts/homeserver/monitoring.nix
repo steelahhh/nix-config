@@ -9,12 +9,12 @@ let
   };
   report = key: {
     serviceConfig.EnvironmentFile = [ config.age.secrets.gatus-env.path ];
-    serviceConfig.ExecStopPost = toString (pkgs.writeShellScript "gatus-report-${key}" ''
+    serviceConfig.ExecStopPost = [ (toString (pkgs.writeShellScript "gatus-report-${key}" ''
       ok=false; [ "$SERVICE_RESULT" = success ] && ok=true
       ${pkgs.curl}/bin/curl -fsS --retry 3 -o /dev/null -X POST \
         -H "Authorization: Bearer $GATUS_TOKEN" \
         "http://localhost:3001/api/v1/endpoints/${key}/external?success=$ok"
-    '');
+    '')) ];
   };
   http = name: url: {
     inherit name url;
@@ -68,41 +68,63 @@ in
       external-endpoints = [
         (heartbeat "vpn-tunnel" "30m")
         (heartbeat "nas-mounts" "1h")
+        (heartbeat "postgres-dump-bookorbit" "26h")
+        (heartbeat "restic-local" "26h")
+        (heartbeat "backup-drive" "1h")
       ];
     };
   };
 
-  systemd.services.vpn-tunnel-check = lib.recursiveUpdate (report "jobs_vpn-tunnel") {
-    serviceConfig.Type = "oneshot";
-    script = ''
-      country="$(${pkgs.iproute2}/bin/ip netns exec airvpn ${pkgs.curl}/bin/curl -fsS --max-time 20 https://ifconfig.co/country-iso)"
-      [ -n "$country" ] && [ "$country" != "NO" ]
-    '';
-  };
-  systemd.timers.vpn-tunnel-check = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnBootSec = "5m";
-      OnUnitActiveSec = "10m";
+  systemd.services = {
+    vpn-tunnel-check = lib.recursiveUpdate (report "jobs_vpn-tunnel") {
+      serviceConfig.Type = "oneshot";
+      script = ''
+        country="$(${pkgs.iproute2}/bin/ip netns exec airvpn ${pkgs.curl}/bin/curl -fsS --max-time 20 https://ifconfig.co/country-iso)"
+        [ -n "$country" ] && [ "$country" != "NO" ]
+      '';
+    };
+    nas-mounts-check = lib.recursiveUpdate (report "jobs_nas-mounts") {
+      serviceConfig.Type = "oneshot";
+      script = ''
+        for p in /srv/music /srv/photos /srv/nextcloud /srv/slskd-share /srv/archive; do
+          ls "$p" > /dev/null
+          ${pkgs.util-linux}/bin/mountpoint -q "$p"
+        done
+        [ "$(${pkgs.coreutils}/bin/df --output=pcent /srv/music | tail -1 | tr -dc 0-9)" -lt 90 ]
+        ${config.systemd.package}/bin/systemctl start --no-block navidrome lidarr slskd
+      '';
+    };
+    postgresqlBackup-bookorbit = report "jobs_postgres-dump-bookorbit";
+    restic-backups-local = report "jobs_restic-local";
+    backup-drive-check = lib.recursiveUpdate (report "jobs_backup-drive") {
+      serviceConfig.Type = "oneshot";
+      script = ''
+        ${pkgs.util-linux}/bin/mountpoint -q /mnt/backup
+        [ "$(${pkgs.coreutils}/bin/df -B1 --output=used /mnt/backup | tail -1 | tr -dc 0-9)" -lt 1800000000000 ]
+      '';
     };
   };
-
-  systemd.services.nas-mounts-check = lib.recursiveUpdate (report "jobs_nas-mounts") {
-    serviceConfig.Type = "oneshot";
-    script = ''
-      for p in /srv/music /srv/photos /srv/nextcloud /srv/slskd-share /srv/archive; do
-        ls "$p" > /dev/null
-        ${pkgs.util-linux}/bin/mountpoint -q "$p"
-      done
-      [ "$(${pkgs.coreutils}/bin/df --output=pcent /srv/music | tail -1 | tr -dc 0-9)" -lt 90 ]
-      ${config.systemd.package}/bin/systemctl start --no-block navidrome lidarr slskd
-    '';
-  };
-  systemd.timers.nas-mounts-check = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnBootSec = "5m";
-      OnUnitActiveSec = "15m";
+  systemd.timers = {
+    vpn-tunnel-check = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnBootSec = "5m";
+        OnUnitActiveSec = "10m";
+      };
+    };
+    nas-mounts-check = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnBootSec = "5m";
+        OnUnitActiveSec = "15m";
+      };
+    };
+    backup-drive-check = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnBootSec = "5m";
+        OnUnitActiveSec = "15m";
+      };
     };
   };
 }
