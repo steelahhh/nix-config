@@ -104,7 +104,7 @@ in
           resources = {
             cpu = true;
             memory = true;
-            disk = [ "/" "/srv/music" ];
+            disk = [ "/" "/srv/music" "/mnt/backup" ];
             cputemp = true;
             uptime = true;
           };
