@@ -113,6 +113,12 @@ in
     iptables -t nat -F netns-local-snat 2>/dev/null || true
     iptables -t nat -X netns-local-snat 2>/dev/null || true
   '';
-  systemd.services.airvpn.serviceConfig.ExecStartPost =
-    "${pkgs.procps}/bin/sysctl -w net.ipv4.conf.airvpn-br.route_localnet=1";
+  systemd.services.airvpn = {
+    serviceConfig = {
+      ExecStartPost = "${pkgs.procps}/bin/sysctl -w net.ipv4.conf.airvpn-br.route_localnet=1";
+      Restart = "on-failure";
+      RestartSec = "5s";
+    };
+    unitConfig.Upholds = "prowlarr.service slskd.service";
+  };
 }
