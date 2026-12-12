@@ -42,6 +42,7 @@
     gparted
 
     pi-coding-agent
+    opencode
 
     qwen-code
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.kimi-code
