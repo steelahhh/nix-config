@@ -8,7 +8,10 @@
   boot.loader.efi.canTouchEfiVariables = true;
 
   # VRAM preservation fails to allocate system memory at suspend without a disk fallback, killing HDMI on resume
-  boot.kernelParams = [ "nvidia.NVreg_TemporaryFilePath=/var/tmp" ];
+  boot.kernelParams = [
+    "nvidia.NVreg_TemporaryFilePath=/var/tmp"
+    "pm_async=off"
+  ];
 
   networking = {
     hostName = "nixie";
