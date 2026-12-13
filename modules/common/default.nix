@@ -31,6 +31,8 @@
     pkgs.yazi
     pkgs.delta
     pkgs.glow
+    pkgs.uv
+    pkgs.opencode
   ];
 
   fonts.packages = [

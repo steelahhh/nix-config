@@ -1,3 +1,4 @@
+{ config, ... }:
 {
   imports = [
     ../common
@@ -5,6 +6,8 @@
     ./homebrew.nix
     ./swift.nix
   ];
+
+  launchd.user.envVariables.PATH = config.environment.systemPath;
 
   system.nvram.variables = {
     "SystemAudioVolume" = " ";
