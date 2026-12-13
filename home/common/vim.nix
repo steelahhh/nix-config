@@ -36,7 +36,11 @@
       pkgs.prettier
       pkgs.dockerfile-language-server
       pkgs.docker-compose-language-service
-      pkgs.hadolint
+      # shortcut: GHC 9.12 bump left spdx/language-docker bounds too tight; drop once nixpkgs builds pkgs.hadolint again
+      (pkgs.hadolint.override {
+        spdx = pkgs.haskell.lib.doJailbreak pkgs.haskellPackages.spdx;
+        language-docker = pkgs.haskell.lib.doJailbreak pkgs.haskellPackages.language-docker;
+      })
       pkgs.fd
       pkgs.tree-sitter
     ]
