@@ -3,8 +3,7 @@
   imports = [
     ../common.nix
     ./theme.nix
-    ./hyprlock.nix
-    ./hyprpaper.nix
+    ./niri
   ];
 
   home.packages = [
@@ -23,7 +22,6 @@
 
   programs.rofi = {
     enable = true;
-    theme = "Arc-Dark";
   };
 
   home.file.".config/beets/config.yaml".source = "${../common/beets.yaml}";

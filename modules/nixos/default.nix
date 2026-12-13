@@ -2,7 +2,7 @@
 {
   imports = [
     ../common
-    ./cosmic.nix
+    ./niri.nix
     ./gaming.nix
     ./flatpak.nix
   ];
