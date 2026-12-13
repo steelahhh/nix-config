@@ -131,5 +131,8 @@
           ./hosts/homeserver
         ];
       };
+
+      packages.x86_64-linux.wall = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/wall { };
+      packages.aarch64-darwin.wall = nixpkgs.legacyPackages.aarch64-darwin.callPackage ./pkgs/wall { };
     };
 }

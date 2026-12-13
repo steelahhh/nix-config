@@ -1,5 +1,6 @@
 { pkgs, config, lib, ... }:
 let
+  wall = pkgs.callPackage ../../../pkgs/wall { };
   lockWallpaper = pkgs.runCommand "wall1-lock.png" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
     magick ${../../../wallpapers/wall1.jpg} -blur 0x12 -fill black -colorize 25% $out
   '';
@@ -8,6 +9,7 @@ in
   imports = [ ./waybar.nix ];
 
   home.packages = with pkgs; [
+    awww
     blueman
     brightnessctl
     cliphist
@@ -15,9 +17,9 @@ in
     libnotify
     playerctl
     polkit_gnome
-    swaybg
     swayidle
     swayosd
+    wall
     wl-clipboard
   ];
 

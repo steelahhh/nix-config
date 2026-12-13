@@ -133,7 +133,8 @@ spawn-sh-at-startup "$HOME/.local/bin/polkit-agent"
 spawn-sh-at-startup "wl-paste --watch cliphist store"
 spawn-sh-at-startup "wl-paste --type image --watch cliphist store"
 spawn-sh-at-startup "swayidle -w timeout 3600 'swaylock -f' timeout 7200 'systemctl suspend' before-sleep 'swaylock -f'"
-spawn-sh-at-startup "swaybg -m fill -i ~/Pictures/Wallpapers/wall1.jpg"
+spawn-at-startup "awww-daemon"
+spawn-sh-at-startup "wall current"
 
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
@@ -151,6 +152,9 @@ binds {
 
     Mod+E { spawn "dolphin"; }
     Mod+N { spawn "swaync-client" "-t"; }
+
+    Mod+Shift+B { spawn "wall" "next"; }
+    Mod+Alt+B { spawn "wall" "prev"; }
 
     Mod+V { toggle-window-floating; }
     Mod+Shift+V { spawn-sh "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"; }

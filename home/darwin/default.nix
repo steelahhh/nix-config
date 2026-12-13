@@ -2,6 +2,10 @@
 {
   imports = [ ../common.nix ];
 
+  home.packages = [
+    (pkgs.callPackage ../../pkgs/wall { })
+  ];
+
   home.sessionVariables = {
     ANDROID_HOME = "${config.home.homeDirectory}/Library/Android/sdk";
     JAVA_HOME = "${pkgs.jdk21}";
