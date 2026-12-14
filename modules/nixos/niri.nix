@@ -3,7 +3,6 @@ let
   catppuccinSddm = pkgs.catppuccin-sddm.override {
     flavor = "mocha";
     accent = "mauve";
-    background = "${../../wallpapers/wall1.jpg}";
     font = "MonaspiceKr Nerd Font Mono";
   };
 in

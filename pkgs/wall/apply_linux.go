@@ -45,7 +45,11 @@ func fallbackWallpaper() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(home, "Pictures", "Wallpapers", "wall1.jpg")
+	path := filepath.Join(home, "Pictures", "Wallpapers", "wall1.jpg")
+	if _, err := os.Stat(path); err != nil {
+		return ""
+	}
+	return path
 }
 
 func apply(path string, animate bool) error {

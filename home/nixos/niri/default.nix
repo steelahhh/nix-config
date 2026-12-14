@@ -1,9 +1,6 @@
 { pkgs, config, lib, ... }:
 let
   wall = pkgs.callPackage ../../../pkgs/wall { };
-  lockWallpaper = pkgs.runCommand "wall1-lock.png" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
-    magick ${../../../wallpapers/wall1.jpg} -blur 0x12 -fill black -colorize 25% $out
-  '';
 in
 {
   imports = [ ./waybar.nix ];
@@ -59,7 +56,7 @@ in
     enable = true;
     package = pkgs.swaylock-effects;
     settings = {
-      image = lockWallpaper;
+      color = "1e1e2e";
       scaling = "fill";
       clock = true;
       datestr = "Locked · %a %d";
@@ -173,7 +170,6 @@ in
     };
   };
 
-  home.file."Pictures/Wallpapers/wall1.jpg".source = ../../../wallpapers/wall1.jpg;
   home.file."Pictures/Screenshots/.keep".text = "";
 
   xdg.configFile."niri/config.kdl".source = ./config.kdl;
