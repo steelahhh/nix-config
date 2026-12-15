@@ -169,8 +169,8 @@ binds {
     Mod+M { maximize-window-to-edges; }
     Mod+C { center-column; }
 
-    Mod+Minus { set-column-width "-10%"; }
-    Mod+Equal { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-column-width "-10%"; }
+    Mod+Shift+Equal { set-column-width "+10%"; }
 
     Mod+Left { focus-column-left; }
     Mod+Right { focus-column-right; }

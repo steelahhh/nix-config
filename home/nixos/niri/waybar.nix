@@ -7,11 +7,11 @@
     settings.mainBar = {
       layer = "top";
       position = "top";
-      height = 34;
-      spacing = 6;
-      margin-top = 8;
-      margin-left = 8;
-      margin-right = 8;
+      height = 36;
+      spacing = 8;
+      margin-top = 10;
+      margin-left = 10;
+      margin-right = 10;
 
       modules-left = [
         "niri/workspaces"
@@ -56,7 +56,7 @@
         exec = "playerctl metadata --format '{{artist}} - {{title}}'";
         exec-if = "playerctl status";
         interval = 5;
-        max-length = 45;
+        max-length = 32;
         on-click = "playerctl play-pause";
         on-scroll-up = "playerctl next";
         on-scroll-down = "playerctl previous";
@@ -64,7 +64,7 @@
 
       pulseaudio = {
         format = "{icon} {volume}%";
-        format-muted = "󰖁 muted";
+        format-muted = "󰖁";
         format-icons = {
           default = [
             "󰕿"
@@ -72,22 +72,28 @@
             "󰕾"
           ];
         };
+        tooltip-format = "Volume: {volume}%";
         on-click = "pavucontrol";
       };
 
       network = {
-        format-wifi = "󰤨 {essid}";
-        format-ethernet = "󰈀 {ifname}";
+        format-wifi = "󰤨";
+        format-ethernet = "󰈀";
         format-disconnected = "󰤭";
-        tooltip-format = "{ifname}";
+        format-linked = "󰤨";
+        tooltip-format-wifi = "{essid}\n{signalStrength}% · {ipaddr}";
+        tooltip-format-ethernet = "{ifname} · {ipaddr}";
+        tooltip-format-disconnected = "Disconnected";
         on-click = "nm-connection-editor";
       };
 
       bluetooth = {
-        format = "󰂯 {status}";
+        format = "󰂯";
         format-disabled = "󰂲";
-        format-connected = "󰂱 {num_connections}";
-        tooltip-format = "{controller_alias}\t{controller_address}";
+        format-off = "󰂲";
+        format-connected = "󰂱";
+        tooltip-format = "{controller_alias}\n{controller_address}";
+        tooltip-format-connected = "{controller_alias}\n{device_enumerate}";
         on-click = "blueman-manager";
       };
 
@@ -96,7 +102,9 @@
           warning = 30;
           critical = 15;
         };
-        format = "{capacity}% {icon}";
+        format = "{icon} {capacity}%";
+        format-charging = "󰂄 {capacity}%";
+        format-plugged = "󰂄 {capacity}%";
         format-icons = [
           "󰁺"
           "󰁼"
@@ -105,7 +113,7 @@
           "󰂂"
           "󰁹"
         ];
-        tooltip-format = "{timeTo} {power}W";
+        tooltip-format = "{timeTo} · {power}W";
       };
 
       "custom/swaync" = {
@@ -165,9 +173,16 @@
       .modules-left,
       .modules-center,
       .modules-right {
-        background: alpha(@base, 0.88);
-        border-radius: 10px;
-        padding: 0 8px;
+        background: alpha(@base, 0.84);
+        border: 1px solid alpha(@surface1, 0.55);
+        border-radius: 14px;
+        padding: 0 6px;
+        box-shadow: 0 4px 12px alpha(@crust, 0.35);
+      }
+
+      .modules-center {
+        background: alpha(@surface0, 0.86);
+        border-color: alpha(@accent, 0.45);
       }
 
       #workspaces {
@@ -175,11 +190,22 @@
       }
 
       #workspaces button {
-        padding: 0 7px;
-        margin: 4px 2px;
-        border-radius: 7px;
-        color: @subtext0;
+        padding: 0 8px;
+        margin: 5px 2px;
+        min-width: 0;
+        border-radius: 8px;
+        color: @overlay1;
         background: transparent;
+      }
+
+      #workspaces button:hover {
+        color: @text;
+        background: alpha(@surface1, 0.6);
+      }
+
+      #workspaces button.active {
+        color: @subtext1;
+        background: alpha(@surface1, 0.55);
       }
 
       #workspaces button.focused {
@@ -188,22 +214,31 @@
       }
 
       #workspaces button.urgent {
-        color: @red;
+        color: @base;
+        background: @red;
       }
 
       #window {
-        color: @subtext1;
-        padding: 0 8px;
+        color: @subtext0;
+        padding: 0 10px 0 4px;
       }
 
       #clock {
-        color: @text;
+        color: @accent;
+        font-size: 14px;
+        letter-spacing: 0.5px;
         padding: 0 10px;
       }
 
       #custom-media {
         color: @mauve;
         padding: 0 8px;
+        margin: 4px 0;
+        border-radius: 8px;
+      }
+
+      #custom-media.paused {
+        color: @subtext0;
       }
 
       #pulseaudio,
@@ -214,7 +249,29 @@
       #custom-keep-awake,
       #custom-power {
         padding: 0 8px;
+        margin: 4px 0;
+        border-radius: 8px;
         color: @subtext0;
+      }
+
+      #pulseaudio:hover,
+      #network:hover,
+      #bluetooth:hover,
+      #battery:hover,
+      #custom-media:hover,
+      #custom-swaync:hover,
+      #custom-keep-awake:hover,
+      #custom-power:hover {
+        background: alpha(@surface1, 0.6);
+        color: @text;
+      }
+
+      #pulseaudio.muted {
+        color: @red;
+      }
+
+      #network.disconnected {
+        color: @red;
       }
 
       #custom-keep-awake.on {
@@ -222,16 +279,16 @@
       }
 
       #custom-keep-awake.off {
-        color: @subtext0;
+        color: @overlay1;
       }
 
-      #pulseaudio:hover,
-      #network:hover,
-      #bluetooth:hover,
-      #custom-swaync:hover,
-      #custom-keep-awake:hover,
-      #custom-power:hover {
-        color: @accent;
+      #battery {
+        color: @green;
+      }
+
+      #battery.charging,
+      #battery.plugged {
+        color: @teal;
       }
 
       #battery.warning {
@@ -246,19 +303,30 @@
         color: @red;
       }
 
+      #custom-power:hover {
+        background: alpha(@red, 0.22);
+        color: @red;
+      }
+
       #tray {
         padding: 0 6px;
+        margin: 4px 0;
+      }
+
+      #tray > .passive {
+        -gtk-icon-effect: dim;
       }
 
       tooltip {
         background: @mantle;
         border: 1px solid @surface1;
-        border-radius: 8px;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px alpha(@crust, 0.45);
       }
 
       tooltip label {
         color: @text;
-        padding: 2px;
+        padding: 4px 6px;
       }
     '';
   };
