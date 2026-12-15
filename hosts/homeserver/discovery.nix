@@ -14,12 +14,7 @@ in
   virtualisation.oci-containers.containers.digarr = {
     image = "docker.io/iuliandita/digarr:2.3.0";
     ports = [ "5000:3000" ];
-    environment = {
-      # Must exactly match the origin the browser uses (no trailing slash).
-      ALLOWED_ORIGIN = "http://homeserver:5000";
-      DIGARR_ALLOW_INSECURE_COOKIES = "true";
-      TZ = config.time.timeZone;
-    };
+    environment.TZ = config.time.timeZone;
     environmentFiles = [ digarrEnv ];
     volumes = [
       "/var/lib/digarr/data:/app/data"

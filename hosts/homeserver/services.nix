@@ -132,8 +132,8 @@ in
             (app "AudioMuse" 8000 "mdi-waveform" "Sonic similarity")
             (httpsApp "BookOrbit" "books" "bookorbit.png" "Books")
             (httpsApp "AIOStreams" "jellyfin" "jellyfin.svg" "Movies & shows")
-            (app "Remux" 8096 "jellyfin.svg" "Movies & shows")
-            (app "YT Zero" 3002 "youtube.svg" "YouTube subscriptions")
+            (httpsApp "Remux" "remux" "jellyfin.svg" "Movies & shows")
+            (httpsApp "YT Zero" "yt" "youtube.svg" "YouTube subscriptions")
           ];
         }
         {
@@ -144,7 +144,7 @@ in
             (app "Decypharr" 8282 "mdi-cloud-download" "Debrid / Usenet gateway")
             (app "slskd" 5030 "slskd.svg" "Soulseek (VPN, download-only)")
             (app "Soularr" 8265 "soulseek.png" "Soulseek automation")
-            (app "digarr" 5000 "mdi-compass-outline" "Music discovery")
+            (httpsApp "digarr" "digarr" "mdi-compass-outline" "Music discovery")
           ];
         }
         {
@@ -158,7 +158,7 @@ in
         }
         {
           Admin = [
-            (app "Gatus" 3001 "gatus.svg" "Service monitoring")
+            (httpsApp "Gatus" "status" "gatus.svg" "Service monitoring")
           ];
         }
       ];
@@ -206,6 +206,22 @@ in
         @jellyfin host jellyfin.{$DOMAIN}
         handle @jellyfin {
           reverse_proxy localhost:8585
+        }
+        @remux host remux.{$DOMAIN}
+        handle @remux {
+          reverse_proxy localhost:8096
+        }
+        @yt host yt.{$DOMAIN}
+        handle @yt {
+          reverse_proxy localhost:3002
+        }
+        @status host status.{$DOMAIN}
+        handle @status {
+          reverse_proxy localhost:3001
+        }
+        @digarr host digarr.{$DOMAIN}
+        handle @digarr {
+          reverse_proxy localhost:5000
         }
         handle {
           respond 404
