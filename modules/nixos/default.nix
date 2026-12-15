@@ -44,6 +44,21 @@
     pi-coding-agent
     opencode
 
+    (python3.withPackages (
+      ps: with ps; [
+        jinja2
+        numpy
+        pillow
+        psutil
+        pyyaml
+        regex
+        requests
+        tqdm
+      ]
+    ))
+    huggingface-cli
+    atomic-engine
+    llama-swap
     qwen-code
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.kimi-code
 

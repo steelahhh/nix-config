@@ -99,6 +99,7 @@
                     language-docker = final.haskell.lib.compose.doJailbreak hprev.language-docker;
                   };
                 };
+                atomic-engine = final.callPackage ./pkgs/atomic-engine { };
               })
             ];
           }
@@ -133,6 +134,27 @@
       };
 
       packages.x86_64-linux.wall = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/wall { };
+      packages.x86_64-linux.atomic-engine =
+        let
+          cudaPkgs = import nixpkgs {
+            system = "x86_64-linux";
+            config.allowUnfree = true;
+          };
+        in
+        cudaPkgs.callPackage ./pkgs/atomic-engine { };
+      packages.x86_64-linux.atomic-engine-src =
+        let
+          cudaPkgs = import nixpkgs {
+            system = "x86_64-linux";
+            config.allowUnfree = true;
+          };
+          source = cudaPkgs.callPackage ./pkgs/atomic-engine/source.nix { };
+        in
+        cudaPkgs.runCommandLocal "atomic-engine-src" { } ''
+          mkdir -p $out
+          cp -r ${source}/. $out
+          chmod -R u+w $out
+        '';
       packages.aarch64-darwin.wall = nixpkgs.legacyPackages.aarch64-darwin.callPackage ./pkgs/wall { };
     };
 }
