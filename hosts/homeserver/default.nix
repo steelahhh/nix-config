@@ -4,6 +4,7 @@
     ./hardware-configuration.nix
     ./disko.nix
     ./storage.nix
+    ./offsite-backup.nix
     ./services.nix
     ./bookorbit.nix
     ./aiostreams.nix

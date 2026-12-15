@@ -78,6 +78,7 @@ in
         (heartbeat "nas-mounts" "1h")
         (heartbeat "postgres-dump-bookorbit" "26h")
         (heartbeat "restic-local" "26h")
+        (heartbeat "restic-remote" "26h")
         (heartbeat "backup-drive" "1h")
       ];
     };
@@ -108,6 +109,7 @@ in
     };
     postgresqlBackup-bookorbit = report "jobs_postgres-dump-bookorbit";
     restic-backups-local = report "jobs_restic-local";
+    restic-backups-remote = report "jobs_restic-remote";
     backup-drive-check = lib.recursiveUpdate (report "jobs_backup-drive") {
       serviceConfig.Type = "oneshot";
       script = ''

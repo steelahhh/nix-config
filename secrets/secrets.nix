@@ -63,4 +63,12 @@ in
     ignis
     homeserver
   ];
+  "storagebox-ssh-key.age".publicKeys = [
+    ignis
+    homeserver
+  ];
+  "restic-remote-password.age".publicKeys = [
+    ignis
+    homeserver
+  ];
 }
