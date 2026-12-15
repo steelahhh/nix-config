@@ -24,6 +24,10 @@ in
     }
   ) { books = null; jellyfin = null; music = null; }
   // {
+    caddy.serviceConfig.EnvironmentFile = lib.mkForce [
+      config.age.secrets.caddy-cloudflare-env.path
+      config.age.secrets.homeserver-domain.path
+    ];
     navidrome.unitConfig.RequiresMountsFor = [ "/srv/music" ];
   };
 
@@ -55,12 +59,22 @@ in
     80
     3001
   ];
+  networking.firewall.interfaces.eno1 = {
+    allowedTCPPorts = [ 443 ];
+    allowedUDPPorts = [ 443 ];
+  };
 
   services.homepage-dashboard =
     let
       app = name: port: icon: description: {
         ${name} = {
           href = "http://homeserver:${toString port}";
+          inherit icon description;
+        };
+      };
+      httpsApp = name: host: icon: description: {
+        ${name} = {
+          href = "https://${host}.{{HOMEPAGE_VAR_DOMAIN}}";
           inherit icon description;
         };
       };
@@ -80,7 +94,8 @@ in
     {
       enable = true;
       openFirewall = true;
-      allowedHosts = "homeserver,homeserver:8082,localhost:8082";
+      allowedHosts = "homeserver,homeserver:8082,localhost:8082,192.168.1.162:8082";
+      environmentFiles = [ config.age.secrets.homeserver-domain.path ];
       settings = {
         title = "homeserver";
         theme = "dark";
@@ -113,10 +128,10 @@ in
       services = [
         {
           Media = [
-            (app "Navidrome" 4533 "navidrome.svg" "Music")
+            (httpsApp "Navidrome" "music" "navidrome.svg" "Music")
             (app "AudioMuse" 8000 "mdi-waveform" "Sonic similarity")
-            (app "BookOrbit" 3030 "bookorbit.png" "Books")
-            (app "AIOStreams" 8585 "jellyfin.svg" "Movies & shows")
+            (httpsApp "BookOrbit" "books" "bookorbit.png" "Books")
+            (httpsApp "AIOStreams" "jellyfin" "jellyfin.svg" "Movies & shows")
             (app "Remux" 8096 "jellyfin.svg" "Movies & shows")
             (app "YT Zero" 3002 "youtube.svg" "YouTube subscriptions")
           ];
@@ -154,13 +169,49 @@ in
     openFirewall = true;
   };
 
+  age.secrets.caddy-cloudflare-env.file = ../../secrets/caddy-cloudflare-env.age;
+  age.secrets.homeserver-domain.file = ../../secrets/homeserver-domain.age;
+
   # Serves Homepage at plain http://homeserver; Homepage's hardening blocks it from binding port 80 itself.
   services.caddy = {
     enable = true;
-    virtualHosts."http://homeserver".extraConfig = "reverse_proxy localhost:8082";
-    virtualHosts."http://books.local".extraConfig = "reverse_proxy localhost:3030";
-    virtualHosts."http://jellyfin.local".extraConfig = "reverse_proxy localhost:8585";
-    virtualHosts."http://music.local".extraConfig = "reverse_proxy localhost:4533";
+    package = pkgs.caddy.withPlugins {
+      plugins = [ "github.com/caddy-dns/cloudflare@v0.2.4" ];
+      hash = "sha256-rpvV/CHi6aqTqJbMtoSDuOUIENkhOdXwbOiXtOkJEmw=";
+    };
+    virtualHosts = {
+      "http://homeserver".extraConfig = "reverse_proxy localhost:8082";
+      "http://books.local".extraConfig = "reverse_proxy localhost:3030";
+      "http://jellyfin.local".extraConfig = "reverse_proxy localhost:8585";
+      "http://music.local".extraConfig = "reverse_proxy localhost:4533";
+    };
+    extraConfig = ''
+      *.{$DOMAIN} {
+        tls {
+          dns cloudflare {env.CF_API_TOKEN}
+          resolvers 1.1.1.1
+        }
+        @home host home.{$DOMAIN}
+        handle @home {
+          reverse_proxy localhost:8082
+        }
+        @music host music.{$DOMAIN}
+        handle @music {
+          reverse_proxy localhost:4533
+        }
+        @books host books.{$DOMAIN}
+        handle @books {
+          reverse_proxy localhost:3030
+        }
+        @jellyfin host jellyfin.{$DOMAIN}
+        handle @jellyfin {
+          reverse_proxy localhost:8585
+        }
+        handle {
+          respond 404
+        }
+      }
+    '';
   };
 
   # Password is separate from the login: sudo smbpasswd -a sasha

@@ -47,6 +47,14 @@ in
       };
       endpoints = [
         (http "ntfy" "http://localhost:2586/v1/health")
+        {
+          name = "HTTPS certificate";
+          group = "services";
+          url = "https://home.$DOMAIN";
+          interval = "1h";
+          conditions = [ "[STATUS] == 200" "[CERTIFICATE_EXPIRATION] > 336h" ];
+          alerts = [ { type = "ntfy"; } ];
+        }
         (http "Navidrome" "http://homeserver:4533")
         (http "AIOStreams" "http://homeserver:8585/jellyfin/System/Info/Public")
         (http "Remux" "http://homeserver:8096/health")
@@ -76,6 +84,10 @@ in
   };
 
   systemd.services = {
+    gatus.serviceConfig.EnvironmentFile = lib.mkForce [
+      config.age.secrets.gatus-env.path
+      config.age.secrets.homeserver-domain.path
+    ];
     vpn-tunnel-check = lib.recursiveUpdate (report "jobs_vpn-tunnel") {
       serviceConfig.Type = "oneshot";
       script = ''

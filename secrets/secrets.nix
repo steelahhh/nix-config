@@ -27,6 +27,14 @@ in
     ignis
     homeserver
   ];
+  "caddy-cloudflare-env.age".publicKeys = [
+    ignis
+    homeserver
+  ];
+  "homeserver-domain.age".publicKeys = [
+    ignis
+    homeserver
+  ];
   "sabnzbd-secrets.ini.age".publicKeys = [
     ignis
     homeserver
