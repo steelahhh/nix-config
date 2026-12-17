@@ -1,9 +1,11 @@
-{ pkgs, config, ... }:
+{ pkgs, config, inputs, ... }:
 {
   imports = [ ../common.nix ];
 
   home.packages = [
     (pkgs.callPackage ../../pkgs/wall { })
+    pkgs.age
+    inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   home.sessionVariables = {

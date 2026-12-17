@@ -24,7 +24,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    mac-app-util.url = "github:hraban/mac-app-util";
+    mac-app-util = {
+      url = "github:hraban/mac-app-util";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     catppuccin.url = "github:catppuccin/nix";
@@ -70,6 +73,7 @@
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "bkp";
+            home-manager.extraSpecialArgs = { inherit inputs; };
             home-manager.sharedModules = [
               mac-app-util.homeManagerModules.default
               agenix.homeManagerModules.default
@@ -109,6 +113,7 @@
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "bkp";
+            home-manager.extraSpecialArgs = { inherit inputs; };
             home-manager.sharedModules = [
               agenix.homeManagerModules.default
               catppuccin.homeModules.catppuccin
@@ -156,5 +161,59 @@
           chmod -R u+w $out
         '';
       packages.aarch64-darwin.wall = nixpkgs.legacyPackages.aarch64-darwin.callPackage ./pkgs/wall { };
+
+      checks =
+        let
+          rules = import ./secrets/secrets.nix;
+          secretFiles = builtins.readDir ./secrets;
+          ageFiles = builtins.sort builtins.lessThan (
+            builtins.attrNames (
+              nixpkgs.lib.filterAttrs (
+                name: type: type == "regular" && nixpkgs.lib.hasSuffix ".age" name
+              ) secretFiles
+            )
+          );
+          ruleNames = builtins.sort builtins.lessThan (builtins.attrNames rules);
+          recipients = builtins.concatLists (
+            nixpkgs.lib.mapAttrsToList (_: rule: rule.publicKeys) rules
+          );
+        in
+        assert nixpkgs.lib.assertMsg (ageFiles == ruleNames) "secrets/*.age must match secrets.nix rule keys one-to-one";
+        assert nixpkgs.lib.assertMsg (builtins.all (key: nixpkgs.lib.hasPrefix "age1pq1" key) recipients) "all age recipients must be post-quantum age1pq1 keys";
+        nixpkgs.lib.genAttrs [
+          "x86_64-linux"
+          "aarch64-darwin"
+        ] (
+          system:
+          let
+            pkgs = nixpkgs.legacyPackages.${system};
+          in
+          {
+            secrets-pq = pkgs.runCommand "secrets-pq" { nativeBuildInputs = [ pkgs.age pkgs.jq ]; } ''
+              ${
+                nixpkgs.lib.concatStringsSep "\n" (
+                  nixpkgs.lib.mapAttrsToList (
+                    name: rule:
+                    let
+                      secretPath = ./secrets + "/${name}";
+                      expectedArmor = if (rule.armor or false) then "true" else "false";
+                      expectedRecipients = toString (builtins.length rule.publicKeys);
+                    in
+                    ''
+                      age-inspect --json ${secretPath} | jq -e '
+                        [.stanza_types[] | select(endswith("-grease") | not)] as $stanzaTypes
+                        | .postquantum == "yes"
+                          and .armor == ${expectedArmor}
+                          and ($stanzaTypes | length) == ${expectedRecipients}
+                          and all($stanzaTypes[]; . == "mlkem768x25519")
+                      '
+                    ''
+                  ) rules
+                )
+              }
+              touch "$out"
+            '';
+          }
+        );
     };
 }

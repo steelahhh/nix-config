@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ pkgs, config, inputs, ... }:
 {
   imports = [
     ../common.nix
@@ -7,9 +7,11 @@
   ];
 
   home.packages = [
+    pkgs.age
+    inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
-  age.identityPaths = [ "${config.home.homeDirectory}/.config/age/keys.txt" ];
+  age.identityPaths = [ "${config.home.homeDirectory}/.config/age/keys-pq.txt" ];
   age.secrets.listenbrainz-token.file = ../../secrets/listenbrainz-token.age;
 
   # initContent (.zshrc), not sessionVariables: HM guards those with an

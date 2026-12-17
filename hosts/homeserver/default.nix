@@ -75,7 +75,10 @@
     options = "--delete-older-than 30d";
   };
 
+  age.identityPaths = [ "/etc/agenix/id_pq" ];
+
   systemd.tmpfiles.rules = [
+    "d /etc/agenix 0700 root root -"
     "d /srv/books 2775 ${username} users -"
     "d /srv/backups 0755 root root -"
   ];
