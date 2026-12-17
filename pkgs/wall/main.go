@@ -41,6 +41,12 @@ func main() {
 			RunE:  func(cmd *cobra.Command, args []string) error { return current() },
 		},
 		&cobra.Command{
+			Use:   "path",
+			Short: "Print the current wallpaper path",
+			Args:  cobra.NoArgs,
+			RunE:  func(cmd *cobra.Command, args []string) error { return currentPath() },
+		},
+		&cobra.Command{
 			Use:     "save",
 			Aliases: []string{"s"},
 			Short:   "Copy the current wallpaper to ~/Pictures/wall",
@@ -170,6 +176,37 @@ func prev() error {
 		return err
 	}
 	return s.save()
+}
+
+func currentPath() error {
+	path, err := resolveWallpaperPath()
+	if err != nil {
+		return err
+	}
+	fmt.Println(path)
+	return nil
+}
+
+func resolveWallpaperPath() (string, error) {
+	s, err := loadState()
+	if err != nil {
+		return "", err
+	}
+	path := wallpaperPath(s, fallbackWallpaper())
+	if path == "" {
+		return "", errors.New("No wallpaper yet. Run: wall next")
+	}
+	return path, nil
+}
+
+func wallpaperPath(s *State, fallback string) string {
+	if photo := s.current(); photo != nil {
+		path := photo.path()
+		if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() {
+			return path
+		}
+	}
+	return fallback
 }
 
 func current() error {
