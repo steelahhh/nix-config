@@ -1,4 +1,4 @@
-{ pkgs, config, lib, ... }:
+{ pkgs, lib, ... }:
 let
   wall = pkgs.callPackage ../../../pkgs/wall { };
 in
@@ -52,10 +52,23 @@ in
 
   programs.wlogout.enable = true;
 
+  home.file.".local/bin/swaylock" = {
+    text = ''
+      #!${pkgs.runtimeShell}
+      image="$(${wall}/bin/wall path 2>/dev/null || true)"
+      if [ -n "$image" ]; then
+        exec ${pkgs.swaylock-effects}/bin/swaylock --image "$image" "$@"
+      fi
+      exec ${pkgs.swaylock-effects}/bin/swaylock "$@"
+    '';
+    executable = true;
+  };
+
   programs.swaylock = {
     enable = true;
     package = pkgs.swaylock-effects;
     settings = {
+      effect-blur = "7x5";
       color = "1e1e2e";
       scaling = "fill";
       clock = true;
@@ -119,9 +132,9 @@ in
       start_idle() {
         pkill -x swayidle 2>/dev/null || true
         setsid -f swayidle -w \
-          timeout 3600 'swaylock -f' \
+          timeout 3600 '$HOME/.local/bin/swaylock -f' \
           timeout 7200 'systemctl suspend' \
-          before-sleep 'swaylock -f' >/dev/null 2>&1
+          before-sleep '$HOME/.local/bin/swaylock -f' >/dev/null 2>&1
       }
 
       case "''${1:-status}" in
@@ -145,11 +158,26 @@ in
             echo $! > "$pidfile"
             pkill -x swayidle 2>/dev/null || true
           fi
+          pkill -RTMIN+8 -x '.waybar-wrapped' 2>/dev/null || true
           ;;
       esac
     '';
     executable = true;
   };
+
+  xdg.configFile."autostart/nm-applet.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=NetworkManager Applet
+    Hidden=true
+  '';
+
+  xdg.configFile."autostart/blueman.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Blueman Applet
+    Hidden=true
+  '';
 
   xdg.mimeApps = {
     enable = true;

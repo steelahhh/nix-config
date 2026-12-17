@@ -8,6 +8,8 @@
   ];
 
   fonts.packages = [
+    pkgs.inter
+    pkgs.nerd-fonts.symbols-only
     pkgs.noto-fonts
   ];
 

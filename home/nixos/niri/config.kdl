@@ -101,8 +101,25 @@ window-rule {
 
 layer-rule {
     match namespace="^waybar$"
+    geometry-corner-radius 10
+
+    shadow {
+        on
+        softness 20
+        spread 2
+        offset x=0 y=4
+        color "#00000050"
+    }
+
     background-effect {
         blur true
+    }
+
+    popups {
+        geometry-corner-radius 10
+        background-effect {
+            blur true
+        }
     }
 }
 
@@ -132,7 +149,7 @@ spawn-at-startup "swayosd-server"
 spawn-sh-at-startup "$HOME/.local/bin/polkit-agent"
 spawn-sh-at-startup "wl-paste --watch cliphist store"
 spawn-sh-at-startup "wl-paste --type image --watch cliphist store"
-spawn-sh-at-startup "swayidle -w timeout 3600 'swaylock -f' timeout 7200 'systemctl suspend' before-sleep 'swaylock -f'"
+spawn-sh-at-startup "swayidle -w timeout 3600 '$HOME/.local/bin/swaylock -f' timeout 7200 'systemctl suspend' before-sleep '$HOME/.local/bin/swaylock -f'"
 spawn-at-startup "awww-daemon"
 spawn-sh-at-startup "wall current"
 
