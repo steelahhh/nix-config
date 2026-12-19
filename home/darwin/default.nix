@@ -21,7 +21,6 @@
       fi
 
       unalias gg
-      eval "$(zoxide init zsh)"
     '';
 
     shellAliases = {

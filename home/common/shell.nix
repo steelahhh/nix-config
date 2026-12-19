@@ -24,6 +24,11 @@
         "fzf"
       ];
     };
+
+    initContent = ''
+      # In .zshrc rather than .zprofile: zellij spawns a non-login zsh.
+      eval "$(zoxide init zsh)"
+    '';
   };
 
   programs.fzf = {
