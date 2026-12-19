@@ -56,6 +56,7 @@ in
           alerts = [ { type = "ntfy"; } ];
         }
         (http "Navidrome" "http://homeserver:4533")
+        (http "Immich" "http://localhost:2283/api/server/ping")
         (http "AIOStreams" "http://homeserver:8585/jellyfin/System/Info/Public")
         (http "Remux" "http://homeserver:8096/health")
         (http "BookOrbit" "http://homeserver:3030")
@@ -77,6 +78,7 @@ in
         (heartbeat "vpn-tunnel" "30m")
         (heartbeat "nas-mounts" "1h")
         (heartbeat "postgres-dump-bookorbit" "26h")
+        (heartbeat "postgres-dump-immich" "26h")
         (heartbeat "restic-local" "26h")
         (heartbeat "restic-remote" "26h")
         (heartbeat "backup-drive" "1h")
@@ -104,10 +106,11 @@ in
           ${pkgs.util-linux}/bin/mountpoint -q "$p"
         done
         [ "$(${pkgs.coreutils}/bin/df --output=pcent /srv/music | tail -1 | tr -dc 0-9)" -lt 90 ]
-        ${config.systemd.package}/bin/systemctl start --no-block navidrome lidarr slskd
+        ${config.systemd.package}/bin/systemctl start --no-block navidrome lidarr slskd immich-server
       '';
     };
     postgresqlBackup-bookorbit = report "jobs_postgres-dump-bookorbit";
+    postgresqlBackup-immich = report "jobs_postgres-dump-immich";
     restic-backups-local = report "jobs_restic-local";
     restic-backups-remote = report "jobs_restic-remote";
     backup-drive-check = lib.recursiveUpdate (report "jobs_backup-drive") {

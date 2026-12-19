@@ -129,6 +129,7 @@ in
         {
           Media = [
             (httpsApp "Navidrome" "music" "navidrome.svg" "Music")
+            (httpsApp "Immich" "photos" "immich.svg" "Photos")
             (app "AudioMuse" 8000 "mdi-waveform" "Sonic similarity")
             (httpsApp "BookOrbit" "books" "bookorbit.png" "Books")
             (httpsApp "AIOStreams" "jellyfin" "jellyfin.svg" "Movies & shows")
@@ -198,6 +199,10 @@ in
         @music host music.{$DOMAIN}
         handle @music {
           reverse_proxy localhost:4533
+        }
+        @photos host photos.{$DOMAIN}
+        handle @photos {
+          reverse_proxy localhost:2283
         }
         @books host books.{$DOMAIN}
         handle @books {

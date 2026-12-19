@@ -26,6 +26,7 @@ in
     "/srv/nextcloud" = nas "/cloud";
     "/srv/slskd-share" = nas "/slskd_share";
     "/srv/archive" = nas "/archive";
+    "/srv/import" = nas "/import";
     "/mnt/backup" = {
       device = "/dev/disk/by-label/backup";
       fsType = "ext4";
@@ -40,7 +41,7 @@ in
 
   services.postgresqlBackup = {
     enable = true;
-    databases = [ "bookorbit" ];
+    databases = [ "bookorbit" "immich" ];
     location = "/srv/backups/postgresql";
     startAt = "*-*-* 03:00:00";
   };
