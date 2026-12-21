@@ -11,7 +11,15 @@
   boot.kernelParams = [
     "nvidia.NVreg_TemporaryFilePath=/var/tmp"
     "pm_async=off"
+    "ramoops_mem_size=8M"
+    "ramoops_console_size=1M"
+    "ramoops_record_size=1M"
+    "ramoops_fsr_size=4K"
+    "ramoops_pmsg_size=16K"
   ];
+
+  boot.kernelModules = [ "ramoops" ];
+  boot.initrd.kernelModules = [ "ramoops" ];
 
   networking = {
     hostName = "nixie";
