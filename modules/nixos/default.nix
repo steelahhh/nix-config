@@ -43,7 +43,6 @@
 
     gparted
 
-    pi-coding-agent
     opencode
 
     (python3.withPackages (

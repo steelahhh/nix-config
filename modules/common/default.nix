@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 {
   nix.settings.experimental-features = [
     "nix-command"
@@ -33,6 +33,8 @@
     pkgs.glow
     pkgs.uv
     pkgs.opencode
+    pkgs.pi-coding-agent
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.qmd
   ];
 
   fonts.packages = [
