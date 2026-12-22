@@ -135,6 +135,7 @@ in
             (httpsApp "AIOStreams" "jellyfin" "jellyfin.svg" "Movies & shows")
             (httpsApp "Remux" "remux" "jellyfin.svg" "Movies & shows")
             (httpsApp "YT Zero" "yt" "youtube.svg" "YouTube subscriptions")
+            (httpsApp "Nextcloud" "files" "mdi-cloud" "Files")
           ];
         }
         {
@@ -227,6 +228,10 @@ in
         @digarr host digarr.{$DOMAIN}
         handle @digarr {
           reverse_proxy localhost:5000
+        }
+        @files host files.{$DOMAIN}
+        handle @files {
+          reverse_proxy 127.0.0.1:9200
         }
         handle {
           respond 404

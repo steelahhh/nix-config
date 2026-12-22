@@ -17,6 +17,7 @@
     ./ytzero.nix
     ./monitoring.nix
     ./audiomuse.nix
+    ./nextcloud.nix
   ];
 
   boot.loader.systemd-boot.enable = true;

@@ -70,6 +70,7 @@ in
         (http "YT Zero" "http://homeserver:3002/api/health")
         (http "AudioMuse" "http://homeserver:8000")
         (http "Glances" "http://localhost:61208/api/4/status")
+        (http "Nextcloud" "http://localhost:9200/status.php")
         (http "Gatus" "http://localhost:3001")
         { name = "attic"; group = "services"; url = "tcp://attic:2049";
           interval = "5m"; conditions = [ "[CONNECTED] == true" ]; alerts = [ { type = "ntfy"; } ]; }
@@ -79,6 +80,7 @@ in
         (heartbeat "nas-mounts" "1h")
         (heartbeat "postgres-dump-bookorbit" "26h")
         (heartbeat "postgres-dump-immich" "26h")
+        (heartbeat "postgres-dump-nextcloud" "26h")
         (heartbeat "restic-local" "26h")
         (heartbeat "restic-remote" "26h")
         (heartbeat "backup-drive" "1h")
@@ -106,11 +108,12 @@ in
           ${pkgs.util-linux}/bin/mountpoint -q "$p"
         done
         [ "$(${pkgs.coreutils}/bin/df --output=pcent /srv/music | tail -1 | tr -dc 0-9)" -lt 90 ]
-        ${config.systemd.package}/bin/systemctl start --no-block navidrome lidarr slskd immich-server
+        ${config.systemd.package}/bin/systemctl start --no-block navidrome lidarr slskd immich-server phpfpm-nextcloud nextcloud-cron
       '';
     };
     postgresqlBackup-bookorbit = report "jobs_postgres-dump-bookorbit";
     postgresqlBackup-immich = report "jobs_postgres-dump-immich";
+    postgresqlBackup-nextcloud = report "jobs_postgres-dump-nextcloud";
     restic-backups-local = report "jobs_restic-local";
     restic-backups-remote = report "jobs_restic-remote";
     backup-drive-check = lib.recursiveUpdate (report "jobs_backup-drive") {

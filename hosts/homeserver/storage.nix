@@ -41,7 +41,7 @@ in
 
   services.postgresqlBackup = {
     enable = true;
-    databases = [ "bookorbit" "immich" ];
+    databases = [ "bookorbit" "immich" "nextcloud" ];
     location = "/srv/backups/postgresql";
     startAt = "*-*-* 03:00:00";
   };
