@@ -103,7 +103,7 @@ in
     nas-mounts-check = lib.recursiveUpdate (report "jobs_nas-mounts") {
       serviceConfig.Type = "oneshot";
       script = ''
-        for p in /srv/music /srv/photos /srv/nextcloud /srv/slskd-share /srv/archive; do
+        for p in /srv/music /srv/photos /srv/nextcloud /srv/slskd-share; do
           ls "$p" > /dev/null
           ${pkgs.util-linux}/bin/mountpoint -q "$p"
         done

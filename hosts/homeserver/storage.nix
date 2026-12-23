@@ -25,7 +25,6 @@ in
     "/srv/photos" = nas "/photos";
     "/srv/nextcloud" = nas "/cloud";
     "/srv/slskd-share" = nas "/slskd_share";
-    "/srv/archive" = nas "/archive";
     "/srv/import" = nas "/import";
     "/mnt/backup" = {
       device = "/dev/disk/by-label/backup";
@@ -61,7 +60,6 @@ in
       "/srv/photos"
       "/srv/nextcloud"
       "/srv/slskd-share"
-      "/srv/archive"
     ];
     exclude = [
       "/var/lib/postgresql"
@@ -81,7 +79,6 @@ in
     "/srv/photos"
     "/srv/nextcloud"
     "/srv/slskd-share"
-    "/srv/archive"
   ];
 
   services.smartd = {
