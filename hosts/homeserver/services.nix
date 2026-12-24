@@ -84,7 +84,7 @@ in
           widget = {
             type = "glances";
             url = "http://localhost:61208";
-            version = 4;
+            version = 5;
             inherit metric;
             chart = true;
           };

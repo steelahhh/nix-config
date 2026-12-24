@@ -69,7 +69,7 @@ in
         (http "digarr" "http://homeserver:5000")
         (http "YT Zero" "http://homeserver:3002/api/health")
         (http "AudioMuse" "http://homeserver:8000")
-        (http "Glances" "http://localhost:61208/api/4/status")
+        (http "Glances" "http://localhost:61208/status")
         (http "Nextcloud" "http://localhost:9200/status.php")
         (http "Gatus" "http://localhost:3001")
         { name = "attic"; group = "services"; url = "tcp://attic:2049";
