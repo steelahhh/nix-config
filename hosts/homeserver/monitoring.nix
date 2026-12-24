@@ -71,6 +71,19 @@ in
         (http "AudioMuse" "http://homeserver:8000")
         (http "Glances" "http://localhost:61208/status")
         (http "Nextcloud" "http://localhost:9200/status.php")
+        {
+          name = "Forgejo";
+          group = "services";
+          url = "http://localhost:3004/user/login";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" ];
+          alerts = [ {
+            type = "ntfy";
+            failure-threshold = 12;
+            success-threshold = 2;
+            send-on-resolved = true;
+          } ];
+        }
         (http "Gatus" "http://localhost:3001")
         { name = "attic"; group = "services"; url = "tcp://attic:2049";
           interval = "5m"; conditions = [ "[CONNECTED] == true" ]; alerts = [ { type = "ntfy"; } ]; }
@@ -81,6 +94,8 @@ in
         (heartbeat "postgres-dump-bookorbit" "26h")
         (heartbeat "postgres-dump-immich" "26h")
         (heartbeat "postgres-dump-nextcloud" "26h")
+        (heartbeat "postgres-dump-forgejo" "26h")
+        (heartbeat "forgejo-backup" "26h")
         (heartbeat "restic-local" "26h")
         (heartbeat "restic-remote" "26h")
         (heartbeat "backup-drive" "1h")
@@ -114,6 +129,8 @@ in
     postgresqlBackup-bookorbit = report "jobs_postgres-dump-bookorbit";
     postgresqlBackup-immich = report "jobs_postgres-dump-immich";
     postgresqlBackup-nextcloud = report "jobs_postgres-dump-nextcloud";
+    postgresqlBackup-forgejo = report "jobs_postgres-dump-forgejo";
+    forgejo-backup = report "jobs_forgejo-backup";
     restic-backups-local = report "jobs_restic-local";
     restic-backups-remote = report "jobs_restic-remote";
     backup-drive-check = lib.recursiveUpdate (report "jobs_backup-drive") {

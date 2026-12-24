@@ -111,7 +111,7 @@ in
           System.style = "row";
           System.columns = 5;
           Admin.style = "row";
-          Admin.columns = 1;
+          Admin.columns = 2;
         };
       };
       widgets = [
@@ -161,6 +161,7 @@ in
         {
           Admin = [
             (httpsApp "Gatus" "status" "gatus.svg" "Service monitoring")
+            (app "Forgejo" 3004 "mdi-git" "Git repositories")
           ];
         }
       ];

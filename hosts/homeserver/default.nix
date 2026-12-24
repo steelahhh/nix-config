@@ -18,6 +18,7 @@
     ./monitoring.nix
     ./audiomuse.nix
     ./nextcloud.nix
+    ./forgejo.nix
   ];
 
   boot.loader.systemd-boot.enable = true;

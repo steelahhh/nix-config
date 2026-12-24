@@ -40,7 +40,7 @@ in
 
   services.postgresqlBackup = {
     enable = true;
-    databases = [ "bookorbit" "immich" "nextcloud" ];
+    databases = [ "bookorbit" "immich" "nextcloud" "forgejo" ];
     location = "/srv/backups/postgresql";
     startAt = "*-*-* 03:00:00";
   };
