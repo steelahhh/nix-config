@@ -41,6 +41,8 @@
         name = "news.newshosting.com";
         displayname = "news.newshosting.com";
         host = "news.newshosting.com";
+        port = 563;
+        ssl = true;
         connections = 16;
         pipelining_requests = 2;
       };
