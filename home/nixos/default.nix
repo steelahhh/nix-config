@@ -9,6 +9,9 @@
   home.packages = [
     pkgs.age
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
+    pkgs.herdr-core
+    pkgs.herdr-desktop
+    pkgs.obsidian
   ];
 
   age.identityPaths = [ "${config.home.homeDirectory}/.config/age/keys-pq.txt" ];
