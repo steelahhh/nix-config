@@ -13,7 +13,7 @@
   imports = [
     ./common/ghostty
     ./common/lazygit.nix
-    ./common/vim.nix
+    ./common/editor.nix
     ./common/shell.nix
     ./common/zellij.nix
   ];

@@ -7,12 +7,12 @@
   nixpkgs.config.allowUnfree = true;
 
   environment.variables = {
-    EDITOR = "nvim";
-    VISUAL = "nvim";
+    EDITOR = "emacs";
+    VISUAL = "emacs";
   };
 
   environment.systemPackages = [
-    pkgs.neovim
+    pkgs.emacs-nox
     pkgs.hyfetch
     pkgs.nixd
     pkgs.nixfmt
