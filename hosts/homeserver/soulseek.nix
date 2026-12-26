@@ -70,30 +70,7 @@ in
   };
 
   systemd.tmpfiles.rules = [
-    "d /var/lib/soularr 0750 ${username} users -"
     "d /srv/downloads/slskd 0775 ${username} users -"
     "d /srv/downloads/slskd-incomplete 0775 ${username} users -"
-  ];
-
-  virtualisation.oci-containers.containers.soularr = {
-    image = "docker.io/mrusse08/soularr:v1.2.3";
-    ports = [ "8265:8265" ];
-    environment = {
-      SCRIPT_INTERVAL = "300";
-      TZ = config.time.timeZone;
-    };
-    volumes = [
-      "/var/lib/soularr:/data"
-      "/srv/downloads/slskd:/srv/downloads/slskd"
-    ];
-    extraOptions = [
-      "--add-host=homeserver:host-gateway"
-      # Upstream uses --user, not PUID/PGID; sasha:users owns the dirs.
-      "--user=1000:100"
-    ];
-  };
-
-  networking.firewall.allowedTCPPorts = [
-    8265
   ];
 }

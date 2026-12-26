@@ -13,6 +13,7 @@
     ./arr.nix
     ./usenet.nix
     ./soulseek.nix
+    ./soularr-go.nix
     ./discovery.nix
     ./ytzero.nix
     ./monitoring.nix

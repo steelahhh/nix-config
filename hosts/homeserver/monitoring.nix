@@ -65,7 +65,7 @@ in
         (http "Decypharr" "http://homeserver:8282")
         (http "SABnzbd" "http://homeserver:8080")
         (http "slskd" "http://homeserver:5030")
-        (http "Soularr" "http://homeserver:8265")
+        (http "Soularr" "http://homeserver:8265/healthz")
         (http "digarr" "http://homeserver:5000")
         (http "YT Zero" "http://homeserver:3002/api/health")
         (http "AudioMuse" "http://homeserver:8000")

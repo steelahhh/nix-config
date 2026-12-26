@@ -150,6 +150,7 @@
       };
 
       packages.x86_64-linux.wall = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/wall { };
+      packages.x86_64-linux.soularr-go = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/soularr-go { };
       packages.x86_64-linux.atomic-engine =
         let
           cudaPkgs = import nixpkgs {
@@ -199,8 +200,9 @@
           let
             pkgs = nixpkgs.legacyPackages.${system};
           in
-          {
-            secrets-pq = pkgs.runCommand "secrets-pq" { nativeBuildInputs = [ pkgs.age pkgs.jq ]; } ''
+          (
+            {
+              secrets-pq = pkgs.runCommand "secrets-pq" { nativeBuildInputs = [ pkgs.age pkgs.jq ]; } ''
               ${
                 nixpkgs.lib.concatStringsSep "\n" (
                   nixpkgs.lib.mapAttrsToList (
@@ -224,7 +226,11 @@
               }
               touch "$out"
             '';
-          }
+            }
+            // (nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+              soularr-go = pkgs.callPackage ./pkgs/soularr-go { };
+            })
+          )
         );
     };
 }
