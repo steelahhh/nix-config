@@ -7,7 +7,7 @@
 
   services.immich = {
     enable = true;
-    host = "0.0.0.0";
+    host = "127.0.0.1";
     port = 2283;
     mediaLocation = "/srv/photos";
     machine-learning.enable = true;
