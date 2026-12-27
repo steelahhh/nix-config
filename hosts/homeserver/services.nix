@@ -57,7 +57,6 @@ in
   };
   networking.firewall.allowedTCPPorts = [
     80
-    3001
   ];
   networking.firewall.interfaces.eno1 = {
     allowedTCPPorts = [ 443 ];
@@ -93,7 +92,7 @@ in
     in
     {
       enable = true;
-      openFirewall = true;
+      openFirewall = false;
       allowedHosts = "homeserver,homeserver:8082,localhost:8082,192.168.1.162:8082";
       environmentFiles = [ config.age.secrets.homeserver-domain.path ];
       settings = {
