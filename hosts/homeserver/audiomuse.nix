@@ -48,7 +48,7 @@ in
 
   virtualisation.oci-containers.containers = {
     audiomuse-postgres = {
-      image = "docker.io/library/postgres:15-alpine";
+      image = "docker.io/library/postgres@sha256:71280c83ff4f237f613c69f706729310e1ab65f70f6c06824bc53ba6b7480875";
       environment = {
         TZ = config.time.timeZone;
         POSTGRES_DB = "audiomusedb";
@@ -63,7 +63,7 @@ in
     audiomuse-flask = {
       inherit image;
       dependsOn = [ "audiomuse-postgres" ];
-      ports = [ "8000:8000" ];
+      ports = [ "127.0.0.1:8000:8000" ];
       environment = appEnv // {
         SERVICE_TYPE = "flask";
       };
@@ -94,6 +94,4 @@ in
       ];
     };
   };
-
-  networking.firewall.allowedTCPPorts = [ 8000 ];
 }

@@ -54,8 +54,8 @@ in
   };
 
   virtualisation.oci-containers.containers.decypharr = {
-    image = "docker.io/cy01/blackhole:v2.7.2";
-    ports = [ "8282:8282" ];
+    image = "docker.io/cy01/blackhole@sha256:1fb75ea43e4f47b3f8c387178e880d79b1d73c7aab4ba6f7e1f4fa484711e450";
+    ports = [ "127.0.0.1:8282:8282" ];
     environment = {
       PUID = "1000";
       PGID = "100";
@@ -91,10 +91,6 @@ in
     environmentFiles = [ config.age.secrets.lidarr-env.path ];
   };
   systemd.services.lidarr.unitConfig.RequiresMountsFor = [ "/srv/music" ];
-
-  networking.firewall.allowedTCPPorts = [
-    8282
-  ];
 
   # VPN-Confinement's portMappings only DNAT in PREROUTING, which host-local traffic skips.
   networking.firewall.extraCommands = ''

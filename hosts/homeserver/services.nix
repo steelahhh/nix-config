@@ -129,7 +129,7 @@ in
           Media = [
             (httpsApp "Navidrome" "music" "navidrome.svg" "Music")
             (httpsApp "Immich" "photos" "immich.svg" "Photos")
-            (app "AudioMuse" 8000 "mdi-waveform" "Sonic similarity")
+            (httpsApp "AudioMuse" "audiomuse" "mdi-waveform" "Sonic similarity")
             (httpsApp "BookOrbit" "books" "bookorbit.png" "Books")
             (httpsApp "AIOStreams" "jellyfin" "jellyfin.svg" "Movies & shows")
             (httpsApp "Remux" "remux" "jellyfin.svg" "Movies & shows")
@@ -142,7 +142,7 @@ in
             (app "Lidarr" 8686 "lidarr.svg" "Music automation")
             (app "Prowlarr" 9696 "prowlarr.svg" "Torrent/Usenet indexers (VPN)")
             (app "SABnzbd" 8080 "sabnzbd.svg" "Usenet downloads")
-            (app "Decypharr" 8282 "mdi-cloud-download" "Debrid / Usenet gateway")
+            (httpsApp "Decypharr" "decypharr" "mdi-cloud-download" "Debrid / Usenet gateway")
             (app "slskd" 5030 "slskd.svg" "Soulseek (VPN, download-only)")
             (app "Soularr" 8265 "soulseek.png" "Soulseek automation")
             (httpsApp "digarr" "digarr" "mdi-compass-outline" "Music discovery")
@@ -216,6 +216,14 @@ in
         @remux host remux.{$DOMAIN}
         handle @remux {
           reverse_proxy localhost:8096
+        }
+        @decypharr host decypharr.{$DOMAIN}
+        handle @decypharr {
+          reverse_proxy localhost:8282
+        }
+        @audiomuse host audiomuse.{$DOMAIN}
+        handle @audiomuse {
+          reverse_proxy localhost:8000
         }
         @yt host yt.{$DOMAIN}
         handle @yt {
