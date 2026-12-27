@@ -62,6 +62,7 @@
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.kimi-code
 
     inputs.tide.packages.${pkgs.stdenv.hostPlatform.system}.default
+    mistral-vibe
   ];
 
   nix.settings = {

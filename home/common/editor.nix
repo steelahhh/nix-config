@@ -57,6 +57,7 @@ in
       export EDITOR="ec"
       export VISUAL="ec"
       export PATH="${config.xdg.configHome}/emacs/bin:$PATH"
+      export MIX_PATH="${pkgs.beamPackages.hex}/lib/erlang/lib/hex-${pkgs.beamPackages.hex.version}/ebin"
     '';
     shellAliases = {
       e = "ec";
@@ -70,6 +71,7 @@ in
   home.packages = [
     emacsClient
     pkgs.beamPackages.expert
+    pkgs.beamPackages.erlfmt
     pkgs.rubyPackages.solargraph
     pkgs.rubocop
     pkgs.gopls

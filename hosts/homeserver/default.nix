@@ -53,7 +53,14 @@
     settings.PermitRootLogin = "no";
   };
 
-  environment.systemPackages = [ pkgs.rsync ];
+  environment.systemPackages = [
+    pkgs.rsync
+    pkgs.go
+    pkgs.beamPackages.erlang
+    pkgs.beamPackages.elixir
+    pkgs.gleam
+    pkgs.beamPackages.rebar3
+  ];
 
   zramSwap.enable = true;
   services.tailscale.enable = true;

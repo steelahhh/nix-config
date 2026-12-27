@@ -19,6 +19,11 @@
     pkgs.home-manager
     pkgs.git-machete
     pkgs.zulu21
+    pkgs.go
+    pkgs.beamPackages.erlang
+    pkgs.beamPackages.elixir
+    pkgs.gleam
+    pkgs.beamPackages.rebar3
     pkgs.tokei
     pkgs.gh
     pkgs.ruby
@@ -34,6 +39,7 @@
     pkgs.uv
     pkgs.opencode
     pkgs.pi-coding-agent
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.omp
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.qmd
   ];
 
