@@ -69,8 +69,6 @@ in
       # NixOS maps the hostname to 127.0.0.2 in /etc/hosts and podman copies
       # that into the container; resolve it to the host instead (Lidarr).
       "--add-host=homeserver:host-gateway"
-      "--device=/dev/fuse"
-      "--cap-add=SYS_ADMIN"
     ];
   };
 
