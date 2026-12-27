@@ -100,12 +100,23 @@ in
     iptables -t nat -A netns-local-snat -p tcp -d ${netns.namespaceAddress} -m multiport --dports ${netnsPorts} -j SNAT --to-source ${netns.bridgeAddress}
     iptables -t nat -C OUTPUT -j netns-local-dnat 2>/dev/null || iptables -t nat -A OUTPUT -j netns-local-dnat
     iptables -t nat -C POSTROUTING -j netns-local-snat 2>/dev/null || iptables -t nat -I POSTROUTING 1 -j netns-local-snat
+    # Filter-table chain: nat table inhibits DROP. Matches post-DNAT
+    # destination; host-local OUTPUT traffic never traverses FORWARD.
+    iptables -N arr-mapped-ports-filter 2>/dev/null || iptables -F arr-mapped-ports-filter
+    iptables -A arr-mapped-ports-filter -s 192.168.1.0/24 -j RETURN
+    iptables -A arr-mapped-ports-filter -s 100.64.0.0/10 -j RETURN
+    iptables -A arr-mapped-ports-filter -s 10.88.0.0/16 -j RETURN
+    iptables -A arr-mapped-ports-filter -j DROP
+    iptables -C FORWARD -d ${netns.namespaceAddress} -p tcp -m multiport --dports ${netnsPorts} -j arr-mapped-ports-filter 2>/dev/null || iptables -A FORWARD -d ${netns.namespaceAddress} -p tcp -m multiport --dports ${netnsPorts} -j arr-mapped-ports-filter
   '';
   networking.firewall.extraStopCommands = ''
     iptables -t nat -D OUTPUT -j netns-local-dnat 2>/dev/null || true
     iptables -t nat -D POSTROUTING -j netns-local-snat 2>/dev/null || true
     iptables -t nat -F netns-local-dnat 2>/dev/null || true
     iptables -t nat -X netns-local-dnat 2>/dev/null || true
+    iptables -D FORWARD -d ${netns.namespaceAddress} -p tcp -m multiport --dports ${netnsPorts} -j arr-mapped-ports-filter 2>/dev/null || true
+    iptables -F arr-mapped-ports-filter 2>/dev/null || true
+    iptables -X arr-mapped-ports-filter 2>/dev/null || true
     iptables -t nat -F netns-local-snat 2>/dev/null || true
     iptables -t nat -X netns-local-snat 2>/dev/null || true
   '';
