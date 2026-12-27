@@ -4,6 +4,7 @@ let
   netnsPorts = lib.concatMapStringsSep "," (m: toString m.from) netns.portMappings;
 in
 {
+  imports = [ ./identities.nix ];
   age.secrets.airvpn-wg.file = ../../secrets/airvpn-wg.conf.age;
   age.secrets.prowlarr-env.file = ../../secrets/prowlarr-env.age;
   age.secrets.lidarr-env.file = ../../secrets/lidarr-env.age;
@@ -30,8 +31,8 @@ in
   };
 
   systemd.tmpfiles.rules = [
-    "d /var/lib/decypharr 0750 ${username} users -"
-    "d /srv/downloads 0775 ${username} users -"
+    "d /var/lib/decypharr 0750 decypharr decypharr -"
+    "d /srv/downloads 2775 root downloads -"
   ];
 
   services.prowlarr = {
@@ -57,8 +58,8 @@ in
     image = "docker.io/cy01/blackhole@sha256:1fb75ea43e4f47b3f8c387178e880d79b1d73c7aab4ba6f7e1f4fa484711e450";
     ports = [ "127.0.0.1:8282:8282" ];
     environment = {
-      PUID = "1000";
-      PGID = "100";
+      PUID = "981";
+      PGID = "981";
       TZ = config.time.timeZone;
     };
     volumes = [
@@ -74,8 +75,8 @@ in
 
   services.lidarr = {
     enable = true;
-    user = username;
-    group = "users";
+    user = "lidarr";
+    group = "lidarr";
     openFirewall = true;
     settings = {
       server = {

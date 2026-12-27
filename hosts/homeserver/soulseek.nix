@@ -28,8 +28,8 @@ in
 
   services.slskd = {
     enable = true;
-    user = username;
-    group = "users";
+    user = "slskd";
+    group = "slskd";
     domain = null;
     environmentFile = slskdEnv;
     settings = {
@@ -70,7 +70,7 @@ in
   };
 
   systemd.tmpfiles.rules = [
-    "d /srv/downloads/slskd 0775 ${username} users -"
-    "d /srv/downloads/slskd-incomplete 0775 ${username} users -"
+    "d /srv/downloads/slskd 2775 root downloads -"
+    "d /srv/downloads/slskd-incomplete 2775 root downloads -"
   ];
 }

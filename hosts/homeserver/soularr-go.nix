@@ -18,8 +18,8 @@ in
         config.age.secrets.lidarr-env.path
         config.age.secrets.slskd-env.path
       ];
-      User = username;
-      Group = "users";
+      User = "soularr";
+      Group = "soularr";
       StateDirectory = "soularr-go";
       StateDirectoryMode = "0750";
       WorkingDirectory = "/var/lib/soularr-go";

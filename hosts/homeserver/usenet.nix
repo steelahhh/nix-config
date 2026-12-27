@@ -3,22 +3,22 @@
   nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "unrar" ];
 
   systemd.tmpfiles.rules = [
-    "d /var/lib/sabnzbd 0750 ${username} users -"
+    "d /var/lib/sabnzbd 0750 sabnzbd sabnzbd -"
     # The parent needs its own rule: created implicitly it stays root-owned,
     # which makes tmpfiles refuse the leaf rules as an unsafe path transition.
-    "d /srv/downloads/sabnzbd 0775 ${username} users -"
-    "d /srv/downloads/sabnzbd/incomplete 0775 ${username} users -"
-    "d /srv/downloads/sabnzbd/complete 0775 ${username} users -"
+    "d /srv/downloads/sabnzbd 2775 root downloads -"
+    "d /srv/downloads/sabnzbd/incomplete 2775 root downloads -"
+    "d /srv/downloads/sabnzbd/complete 2775 root downloads -"
   ];
 
   age.secrets.sabnzbd-secrets = {
     file = ../../secrets/sabnzbd-secrets.ini.age;
-    owner = username;
+    owner = "sabnzbd";
   };
   services.sabnzbd = {
     enable = true;
-    user = username;
-    group = "users";
+    user = "sabnzbd";
+    group = "sabnzbd";
     allowConfigWrite = true;
     secretFiles = [ config.age.secrets.sabnzbd-secrets.path ];
     settings = {
