@@ -31,8 +31,6 @@
 
     catppuccin-cursors.mochaDark
 
-    proton-vpn
-
     kdePackages.dolphin
     kdePackages.dolphin-plugins
     pavucontrol

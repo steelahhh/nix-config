@@ -115,6 +115,8 @@
                   };
                 };
                 atomic-engine = final.callPackage ./pkgs/atomic-engine { };
+                # pythonMetadataCheckPhase finds no package metadata; drop until nixpkgs fixes the package.
+                lenovo-legion = prev.lenovo-legion.overrideAttrs (old: { dontCheckPythonMetadata = true; });
               })
             ];
           }
