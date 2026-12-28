@@ -19,7 +19,9 @@ defmodule Novarr.Status do
   @spec set(Novarr.t(), atom()) :: :ok
   def set(%Novarr{} = app, status) do
     Agent.update(__MODULE__, fn state ->
-      Map.update(state, app.name, %{entry(app) | status: status}, &Map.put(&1, :status, status))
+      Map.update(state, app.name, %{entry(app) | status: status}, fn existing ->
+        %{existing | status: status, icon: app.icon, port: app.port, needs: app.needs}
+      end)
     end)
 
     broadcast(get(app.name))

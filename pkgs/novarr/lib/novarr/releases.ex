@@ -27,9 +27,9 @@ defmodule Novarr.Releases do
   defp latest(app, token, fetcher) do
     case fetcher.(releases_url(app), token) do
       {:ok, 200, body} ->
-        with {:ok, %{"id" => id, "assets" => assets}} <- Jason.decode(body),
-             {:ok, archive_id, digest_id} <- pick_assets(assets) do
-          {:ok, %{id: id, archive_id: archive_id, digest_id: digest_id}}
+        with {:ok, %{"id" => id, "tag_name" => tag, "assets" => assets}} <- Jason.decode(body),
+             {:ok, archive_name, digest_name} <- pick_assets(assets) do
+          {:ok, %{id: id, tag: tag, archive_name: archive_name, digest_name: digest_name}}
         else
           {:error, _reason} = error -> error
           _ -> {:error, :unexpected_release}
@@ -57,15 +57,17 @@ defmodule Novarr.Releases do
     case {archive, digest} do
       {nil, _digest} -> {:error, :missing_assets}
       {_archive, nil} -> {:error, :missing_assets}
-      {archive, digest} -> {:ok, Map.get(archive, "id"), Map.get(digest, "id")}
+      {archive, digest} -> {:ok, Map.get(archive, "name"), Map.get(digest, "name")}
     end
   end
 
   defp pick_assets(_assets), do: {:error, :missing_assets}
 
   defp download(app, release, token, fetcher) do
-    with {:ok, 200, archive} <- fetcher.(asset_url(app, release.archive_id), token),
-         {:ok, 200, digest} <- fetcher.(asset_url(app, release.digest_id), token) do
+    with {:ok, 200, archive} <-
+           fetcher.(download_url(app, release.tag, release.archive_name), token),
+         {:ok, 200, digest} <-
+           fetcher.(download_url(app, release.tag, release.digest_name), token) do
       path = Path.join(System.tmp_dir!(), "novarr-#{app.name}-#{release.id}.tar.gz")
 
       case File.write(path, archive) do
@@ -130,9 +132,8 @@ defmodule Novarr.Releases do
     forgejo_url() <> "/api/v1/repos/" <> app.repo <> "/releases/latest"
   end
 
-  defp asset_url(app, asset_id) do
-    forgejo_url() <>
-      "/api/v1/repos/" <> app.repo <> "/releases/assets/" <> Integer.to_string(asset_id)
+  defp download_url(app, tag, name) do
+    "#{forgejo_url()}/#{app.repo}/releases/download/#{URI.encode_www_form(tag)}/#{URI.encode_www_form(name)}"
   end
 
   defp forgejo_url do

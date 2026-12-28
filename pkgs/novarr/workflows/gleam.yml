@@ -4,19 +4,18 @@ on:
   push:
     branches: [main]
 
-# Template for Gleam app repos. Copy to .forgejo/workflows/build.yml (or
-# .github/workflows/build.yml). Before first use:
+# Template for Gleam app repos. Copy to .forgejo/workflows/build.yml. Before
+# first use:
 #   1. Set APP below to the application name (gleam.toml name).
-#   2. The repo needs a rebar.config with a relx release section for APP and
-#      {include_erts, false}, plus the gleam rebar3 plugin so rebar3 compiles
-#      the Gleam sources. Do NOT use gleam export erlang-shipment (bundles ERTS).
-#   3. Create a Forgejo token with repo write access and store it as the repo
-#      Actions secret FORGEJO_TOKEN.
+# Checkout uses the archive API because the host disables HTTP git
+# (repository.DISABLE_HTTP_GIT); publishing uses the automatic GITHUB_TOKEN.
+# The build uses `gleam export erlang-shipment`, which compiles the app and
+# its deps against the host's shared ERTS (no bundled ERTS; the rebar_gleam
+# plugin path is broken on current Gleam). The package step adds a bin/<APP>
+# wrapper so novarr can start the shipment with `<entry> start`.
 # The app must read PORT and HOST from the environment (e.g. via envoy), bind
 # loopback, and tolerate being mounted under /apps/<name>/.
-# Catalog entry start path: bin/<APP>.
-# NOTE: this template is unvalidated against a real Gleam app — expect to
-# adjust the build step when pushing the first throwaway Gleam app.
+# Marker entry (novarr.yml) start path: bin/<APP>.
 
 env:
   APP: myapp
@@ -26,29 +25,42 @@ jobs:
   release:
     runs-on: beam
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Build release
+      - name: Checkout via archive API
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           export PATH="/run/current-system/sw/bin:$PATH"
-          rebar3 as prod release
+          curl -fsSL -H "Authorization: token $TOKEN" \
+            "$FORGEJO_URL/api/v1/repos/$GITHUB_REPOSITORY/archive/$GITHUB_SHA.tar.gz" \
+            | tar -xz --strip-components=1
+
+      - name: Build shipment
+        run: |
+          export PATH="/run/current-system/sw/bin:$PATH"
+          gleam export erlang-shipment
 
       - name: Verify no bundled ERTS
         run: |
-          if ls "_build/prod/rel/$APP"/erts-* 2>/dev/null; then
-            echo "release bundles ERTS; set include_erts false in the rebar.config relx config" >&2
+          export PATH="/run/current-system/sw/bin:$PATH"
+          if find build/erlang-shipment -name "erts-*" | grep -q .; then
+            echo "shipment bundles ERTS; use the host's shared ERTS" >&2
             exit 1
           fi
 
       - name: Package archive
         run: |
-          cd "_build/prod/rel/$APP"
+          export PATH="/run/current-system/sw/bin:$PATH"
+          rm -rf "/tmp/$APP" && mkdir -p "/tmp/$APP/bin"
+          cp -r build/erlang-shipment/* "/tmp/$APP/"
+          printf '#!/bin/sh\nexec "$(dirname "$0")/../entrypoint.sh" run\n' > "/tmp/$APP/bin/$APP"
+          chmod +x "/tmp/$APP/bin/$APP"
+          cd "/tmp/$APP"
           tar -czf "/tmp/$APP.tar.gz" .
           sha256sum "/tmp/$APP.tar.gz" | cut -d' ' -f1 > "/tmp/$APP.tar.gz.sha256"
 
       - name: Publish release
         env:
-          TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           API="$FORGEJO_URL/api/v1/repos/$GITHUB_REPOSITORY"

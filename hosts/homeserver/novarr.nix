@@ -12,6 +12,7 @@ in
     after = [ "network-online.target" "forgejo.service" ];
     wants = [ "network-online.target" ];
     restartTriggers = [ config.age.secrets.novarr-env.file ];
+    path = [ pkgs.gnutar pkgs.gzip ];
     serviceConfig = {
       ExecStart = "${novarr}/bin/novarr start";
       EnvironmentFile = [ config.age.secrets.novarr-env.path ];

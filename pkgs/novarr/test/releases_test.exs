@@ -34,14 +34,21 @@ defmodule Novarr.ReleasesTest do
       ])
 
     release_json =
-      Jason.encode!(%{"id" => id, "assets" => assets})
+      Jason.encode!(%{"id" => id, "tag_name" => "v#{id}", "assets" => assets})
 
     fn url, _token ->
       cond do
-        String.ends_with?(url, "/releases/latest") -> {:ok, 200, release_json}
-        String.ends_with?(url, "/assets/1") -> {:ok, 200, File.read!(archive)}
-        String.ends_with?(url, "/assets/2") -> {:ok, 200, digest}
-        true -> {:ok, 404, ""}
+        String.ends_with?(url, "/releases/latest") ->
+          {:ok, 200, release_json}
+
+        String.ends_with?(url, "/releases/download/v#{id}/app.tar.gz.sha256") ->
+          {:ok, 200, digest}
+
+        String.ends_with?(url, "/releases/download/v#{id}/app.tar.gz") ->
+          {:ok, 200, File.read!(archive)}
+
+        true ->
+          {:ok, 404, ""}
       end
     end
   end

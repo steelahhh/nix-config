@@ -20,6 +20,7 @@ in
         DOMAIN = "homeserver";
         ROOT_URL = "http://homeserver:3004/";
         SSH_PORT = 22;
+        SSH_USER = "forgejo";
       };
       service = {
         DISABLE_REGISTRATION = true;
@@ -53,9 +54,13 @@ in
     hostPackages = with pkgs; [
       bash
       coreutils
+      findutils
+      gnugrep
+      gnused
+      gnutar
+      gzip
       curl
       gawk
-      gnused
       nodejs
       wget
       git

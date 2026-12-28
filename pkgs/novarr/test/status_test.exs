@@ -36,4 +36,20 @@ defmodule Novarr.StatusTest do
 
     refute Enum.any?(Novarr.Status.all(), &(&1.name == "gone-app"))
   end
+
+  test "set fills app fields on an entry created by mark_stale" do
+    app = %Novarr{name: "stale-app", port: 7703, repo: "x/stale-app", start: "bin/stale"}
+    Novarr.Status.mark_stale("stale-app")
+
+    assert Novarr.Status.get("stale-app").port == nil
+
+    Novarr.Status.set(app, :starting)
+
+    entry = Novarr.Status.get("stale-app")
+    assert entry.port == 7703
+    assert entry.status == :starting
+    assert entry.stale
+
+    Novarr.Status.forget("stale-app")
+  end
 end

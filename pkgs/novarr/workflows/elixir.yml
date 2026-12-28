@@ -4,16 +4,16 @@ on:
   push:
     branches: [main]
 
-# Template for Elixir app repos. Copy to .forgejo/workflows/build.yml (or
-# .github/workflows/build.yml). Before first use:
+# Template for Elixir app repos. Copy to .forgejo/workflows/build.yml. Before
+# first use:
 #   1. Set APP below to the mix app name (the :app atom in mix.exs).
 #   2. In mix.exs, set releases: [{app: [include_erts: false]}] (substitute the
 #      app name) so the release runs against the host's shared ERTS.
-#   3. Create a Forgejo token with repo write access and store it as the repo
-#      Actions secret FORGEJO_TOKEN.
+# Checkout uses the archive API because the host disables HTTP git
+# (repository.DISABLE_HTTP_GIT); publishing uses the automatic GITHUB_TOKEN.
 # The app must read PORT and HOST from the environment, bind loopback, and
 # tolerate being mounted under /apps/<name>/ (Phoenix: set url path prefix).
-# Catalog entry start path: bin/<APP>.
+# Marker entry (novarr.yml) start path: bin/<APP>.
 
 env:
   APP: myapp
@@ -23,7 +23,14 @@ jobs:
   release:
     runs-on: beam
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout via archive API
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          export PATH="/run/current-system/sw/bin:$PATH"
+          curl -fsSL -H "Authorization: token $TOKEN" \
+            "$FORGEJO_URL/api/v1/repos/$GITHUB_REPOSITORY/archive/$GITHUB_SHA.tar.gz" \
+            | tar -xz --strip-components=1
 
       - name: Build release
         run: |
@@ -41,13 +48,14 @@ jobs:
 
       - name: Package archive
         run: |
+          export PATH="/run/current-system/sw/bin:$PATH"
           cd "_build/prod/rel/$APP"
           tar -czf "/tmp/$APP.tar.gz" .
           sha256sum "/tmp/$APP.tar.gz" | cut -d' ' -f1 > "/tmp/$APP.tar.gz.sha256"
 
       - name: Publish release
         env:
-          TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           API="$FORGEJO_URL/api/v1/repos/$GITHUB_REPOSITORY"
