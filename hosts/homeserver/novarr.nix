@@ -35,7 +35,6 @@ in
     };
   };
 
-  networking.firewall.interfaces.eno1.allowedTCPPorts = [ 7575 ];
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 7575 ];
 
   services.restic.backups.local.exclude = [
