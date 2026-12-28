@@ -87,6 +87,15 @@ defmodule Novarr.PlugRouterTest do
     assert get_resp_header(conn, "set-cookie") != []
   end
 
+  test "login cookie is persistent, secure and http-only" do
+    conn = login(conn(:post, "/login"))
+    assert [cookie] = get_resp_header(conn, "set-cookie")
+    downcased = String.downcase(cookie)
+    assert downcased =~ "max-age=2592000"
+    assert downcased =~ "secure"
+    assert downcased =~ "httponly"
+  end
+
   test "login redirects to a safe next path" do
     conn = login(conn(:post, "/login"), "test", "test-pass", "/apps/gridapp/")
     assert get_resp_header(conn, "location") == ["/apps/gridapp/"]

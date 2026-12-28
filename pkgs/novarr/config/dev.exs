@@ -12,6 +12,7 @@ config :novarr,
   releases_dir: Path.join(tmp, "novarr-dev/releases"),
   health_grace_ms: 2_000,
   sync_enabled: false,
+  cookie_secure: false,
   bootstrap_apps: [
     %{
       app: %{name: "fake", icon: "mdi-flask", port: 7601, repo: "demo/fake", start: "bin/fakeapp"},

@@ -8,5 +8,6 @@ defmodule Novarr.EndpointTest do
     assert session[:key] == "_novarr_session"
     assert session[:signing_salt] == "novarr-signing-salt"
     assert session[:store] == :cookie
+    assert session[:max_age] == 2_592_000
   end
 end

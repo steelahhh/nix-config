@@ -21,12 +21,7 @@ defmodule Novarr.PlugRouter do
 
   plug(:put_secret_key_base)
 
-  plug(Plug.Session,
-    store: :cookie,
-    key: "_novarr_session",
-    signing_salt: "novarr-signing-salt",
-    same_site: "Lax"
-  )
+  plug(Plug.Session, Novarr.session_options())
 
   plug(:fetch_novarr_session)
   plug(Novarr.Auth)

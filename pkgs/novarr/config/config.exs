@@ -25,6 +25,8 @@ config :novarr,
   max_restarts: 5,
   restart_window_ms: 600_000,
   restart_delays_ms: [5_000, 15_000, 60_000],
+  session_max_age_s: 30 * 24 * 60 * 60,
+  cookie_secure: true,
   bootstrap_apps: []
 
 config :novarr, Novarr.Endpoint,

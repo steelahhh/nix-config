@@ -42,6 +42,19 @@ defmodule Novarr do
   @spec bind_host() :: String.t()
   def bind_host, do: "127.0.0.1"
 
+  @session_options [
+    store: :cookie,
+    key: "_novarr_session",
+    signing_salt: "novarr-signing-salt",
+    same_site: "Lax",
+    http_only: true,
+    secure: Application.compile_env(:novarr, :cookie_secure, true),
+    max_age: Application.compile_env(:novarr, :session_max_age_s, 30 * 24 * 60 * 60)
+  ]
+
+  @spec session_options() :: keyword()
+  def session_options, do: @session_options
+
   defp normalize_digest(expected) do
     expected
     |> String.trim()
