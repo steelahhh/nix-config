@@ -5,7 +5,7 @@
 (setq doom-font (font-spec :family "MonaspiceKr Nerd Font Mono" :size 12)
       doom-variable-pitch-font (font-spec :family "MonaspiceKr Nerd Font Mono" :size 13))
 
-(setq doom-theme 'doom-ayu-mirage)
+(setq doom-theme 'doom-one)
 
 (setq display-line-numbers-type t)
 
