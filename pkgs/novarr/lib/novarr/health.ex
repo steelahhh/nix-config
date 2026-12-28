@@ -11,11 +11,26 @@ defmodule Novarr.Health do
              socket,
              "GET #{path} HTTP/1.1\r\nHost: #{host}\r\nConnection: close\r\n\r\n"
            ),
-         {:ok, response} <- recv_all(socket, timeout_ms, "") do
+         {:ok, status_line} <- recv_status_line(socket, timeout_ms, "") do
       :gen_tcp.close(socket)
-      classify(response)
+      classify(status_line)
     else
       {:error, _reason} = error -> error
+    end
+  end
+
+  defp recv_status_line(socket, timeout_ms, acc) do
+    case :gen_tcp.recv(socket, 0, timeout_ms) do
+      {:ok, data} ->
+        acc = acc <> data
+
+        case String.split(acc, "\r\n", parts: 2) do
+          [line, _rest] -> {:ok, line}
+          _ -> recv_status_line(socket, timeout_ms, acc)
+        end
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -26,17 +41,8 @@ defmodule Novarr.Health do
     end
   end
 
-  defp recv_all(socket, timeout_ms, acc) do
-    case :gen_tcp.recv(socket, 0, timeout_ms) do
-      {:ok, data} -> recv_all(socket, timeout_ms, acc <> data)
-      {:error, :closed} -> {:ok, acc}
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
-  defp classify(response) do
-    with [status_line | _rest] <- String.split(response, "\r\n", parts: 2),
-         ["HTTP/" <> _version, code | _rest] <- String.split(status_line, " ", parts: 3),
+  defp classify(status_line) do
+    with ["HTTP/" <> _version, code | _rest] <- String.split(status_line, " ", parts: 3),
          {status, _rest} <- Integer.parse(code) do
       if status < 500, do: :ok, else: :unhealthy
     else

@@ -85,13 +85,16 @@ defmodule Novarr.AppProcess do
       is_nil(state.release) ->
         {:reply, :ok, spawn_child(state, release)}
 
-      state.release.id == release.id ->
-        {:reply, :ok, state}
-
-      true ->
+      state.release.id != release.id ->
         previous = state.release
         state = stop_child(state)
         {:reply, :ok, spawn_child(%{state | previous_release: previous}, release)}
+
+      state.status == :error ->
+        {:reply, :ok, spawn_child(%{state | restarts: [], failures: 0}, release)}
+
+      true ->
+        {:reply, :ok, state}
     end
   end
 

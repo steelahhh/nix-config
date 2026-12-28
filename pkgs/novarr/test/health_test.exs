@@ -34,4 +34,25 @@ defmodule Novarr.HealthTest do
   test "connection failure returns an error" do
     assert {:error, _reason} = Novarr.Health.check("127.0.0.1", 1, "/", 500)
   end
+
+  test "classifies ok from the status line without waiting for connection close" do
+    {:ok, listener} = :gen_tcp.listen(0, [:binary, active: false])
+    {:ok, {_address, port}} = :inet.sockname(listener)
+
+    spawn(fn ->
+      {:ok, socket} = :gen_tcp.accept(listener)
+      {:ok, _request} = :gen_tcp.recv(socket, 0, 1_000)
+
+      :gen_tcp.send(
+        socket,
+        "HTTP/1.1 200 OK\r\ncontent-length: 2\r\nconnection: keep-alive\r\n\r\nok"
+      )
+
+      Process.sleep(5_000)
+      :gen_tcp.close(socket)
+      :gen_tcp.close(listener)
+    end)
+
+    assert Novarr.Health.check("127.0.0.1", port, "/", 1_000) == :ok
+  end
 end
