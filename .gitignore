@@ -5,3 +5,24 @@ result-*
 .DS_STORE
 
 .qwen
+
+_build/
+deps/
+cover/
+*.ez
+*.beam
+erl_crash.dump
+*.crashdump
+.expert/
+.elixir_ls/
+.elixir-tools/
+
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+*.md

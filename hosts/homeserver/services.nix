@@ -161,6 +161,7 @@ in
           Admin = [
             (httpsApp "Gatus" "status" "gatus.svg" "Service monitoring")
             (app "Forgejo" 3004 "mdi-git" "Git repositories")
+            (app "Novarr" 7575 "mdi-view-grid" "BEAM app launcher")
           ];
         }
       ];

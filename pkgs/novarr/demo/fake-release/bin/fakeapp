@@ -1,0 +1,4 @@
+#!/bin/sh
+[ "$1" = "start" ] || exit 1
+here=$(cd "$(dirname "$0")" && pwd)
+exec elixir "$here/../../fake_app.exs"

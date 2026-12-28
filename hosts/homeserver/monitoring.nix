@@ -71,6 +71,7 @@ in
         (http "AudioMuse" "http://localhost:8000")
         (http "Glances" "http://localhost:61208/status")
         (http "Nextcloud" "http://localhost:9200/status.php")
+        (http "Novarr" "http://localhost:7575/healthz")
         {
           name = "Forgejo";
           group = "services";

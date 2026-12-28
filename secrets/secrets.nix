@@ -122,4 +122,19 @@ in
       homeserver
     ];
   };
+  "novarr-env.age" = {
+    publicKeys = [
+      ignis
+      macos
+      homeserver
+    ];
+  };
+  "forgejo-runner-token.age" = {
+    publicKeys = [
+      ignis
+      macos
+      homeserver
+    ];
+    armor = true;
+  };
 }

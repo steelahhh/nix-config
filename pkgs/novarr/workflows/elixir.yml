@@ -1,0 +1,70 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+
+# Template for Elixir app repos. Copy to .forgejo/workflows/build.yml (or
+# .github/workflows/build.yml). Before first use:
+#   1. Set APP below to the mix app name (the :app atom in mix.exs).
+#   2. In mix.exs, set releases: [{app: [include_erts: false]}] (substitute the
+#      app name) so the release runs against the host's shared ERTS.
+#   3. Create a Forgejo token with repo write access and store it as the repo
+#      Actions secret FORGEJO_TOKEN.
+# The app must read PORT and HOST from the environment, bind loopback, and
+# tolerate being mounted under /apps/<name>/ (Phoenix: set url path prefix).
+# Catalog entry start path: bin/<APP>.
+
+env:
+  APP: myapp
+  FORGEJO_URL: http://localhost:3004
+
+jobs:
+  release:
+    runs-on: beam
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build release
+        run: |
+          export PATH="/run/current-system/sw/bin:$PATH"
+          mix local.hex --force
+          mix deps.get
+          MIX_ENV=prod mix release
+
+      - name: Verify no bundled ERTS
+        run: |
+          if ls "_build/prod/rel/$APP"/erts-* 2>/dev/null; then
+            echo "release bundles ERTS; set include_erts: false in the mix.exs releases config" >&2
+            exit 1
+          fi
+
+      - name: Package archive
+        run: |
+          cd "_build/prod/rel/$APP"
+          tar -czf "/tmp/$APP.tar.gz" .
+          sha256sum "/tmp/$APP.tar.gz" | cut -d' ' -f1 > "/tmp/$APP.tar.gz.sha256"
+
+      - name: Publish release
+        env:
+          TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+        run: |
+          set -e
+          API="$FORGEJO_URL/api/v1/repos/$GITHUB_REPOSITORY"
+          TAG="$GITHUB_SHA"
+
+          RELEASE=$(curl -fsS -X POST "$API/releases" \
+            -H "Authorization: token $TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"tag_name\": \"$TAG\", \"name\": \"$TAG\"}")
+          ID=$(echo "$RELEASE" | jq -r .id)
+
+          curl -fsS -X POST "$API/releases/$ID/assets?name=$APP.tar.gz" \
+            -H "Authorization: token $TOKEN" \
+            -H "Content-Type: application/octet-stream" \
+            --data-binary @"/tmp/$APP.tar.gz" > /dev/null
+
+          curl -fsS -X POST "$API/releases/$ID/assets?name=$APP.tar.gz.sha256" \
+            -H "Authorization: token $TOKEN" \
+            -H "Content-Type: text/plain" \
+            --data-binary @"/tmp/$APP.tar.gz.sha256" > /dev/null

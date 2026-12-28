@@ -29,12 +29,42 @@ in
         FORCE_PRIVATE = true;
         DISABLE_HTTP_GIT = true;
         DISABLE_MIGRATIONS = true;
-        DISABLED_REPO_UNITS = "repo.actions,repo.packages";
+        DISABLED_REPO_UNITS = "repo.packages";
       };
-      actions.ENABLED = false;
+      actions.ENABLED = true;
       packages.ENABLED = false;
       mirror.ENABLED = false;
     };
+  };
+
+  age.secrets.forgejo-runner-token.file = ../../secrets/forgejo-runner-token.age;
+
+  services.forgejo-runner.instances.beam = {
+    enable = true;
+    settings = {
+      runner.labels = [ "beam:host" ];
+      server.connections.default = {
+        url = "http://localhost:3004/";
+        uuid = "afda6a64-e25e-4358-9207-ed3111e75fae";
+      };
+    };
+    secrets.server.connections.default.token_url =
+      config.age.secrets.forgejo-runner-token.path;
+    hostPackages = with pkgs; [
+      bash
+      coreutils
+      curl
+      gawk
+      gnused
+      nodejs
+      wget
+      git
+      jq
+      beamPackages.erlang
+      beamPackages.elixir
+      gleam
+      beamPackages.rebar3
+    ];
   };
 
   environment.systemPackages = [
@@ -74,12 +104,16 @@ in
       ${pkgs.util-linux}/bin/flock 9
 
       was_active=0
+      runner_was_active=0
       gate_active=0
       cleanup() {
         status=$?
         trap - EXIT
         if [ "$was_active" -eq 1 ]; then
           ${systemctl} start forgejo.service || status=1
+        fi
+        if [ "$runner_was_active" -eq 1 ]; then
+          ${systemctl} start forgejo-runner-beam.service || status=1
         fi
         if [ "$gate_active" -eq 1 ]; then
           ${pkgs.coreutils}/bin/rm -f /run/forgejo-backup-sshd.conf
@@ -94,6 +128,14 @@ in
       case "$state" in
         active|activating|failed)
           was_active=1
+          ;;
+      esac
+
+      runner_state=$(${systemctl} show -p ActiveState --value forgejo-runner-beam.service 2>/dev/null || true)
+      case "$runner_state" in
+        active|activating)
+          runner_was_active=1
+          ${systemctl} stop forgejo-runner-beam.service
           ;;
       esac
 

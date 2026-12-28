@@ -20,6 +20,7 @@
     ./audiomuse.nix
     ./nextcloud.nix
     ./forgejo.nix
+    ./novarr.nix
   ];
 
   boot.loader.systemd-boot.enable = true;

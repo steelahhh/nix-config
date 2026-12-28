@@ -153,6 +153,7 @@
 
       packages.x86_64-linux.wall = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/wall { };
       packages.x86_64-linux.soularr-go = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/soularr-go { };
+      packages.x86_64-linux.novarr = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/novarr { };
       packages.x86_64-linux.atomic-engine =
         let
           cudaPkgs = import nixpkgs {
@@ -231,6 +232,7 @@
             }
             // (nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
               soularr-go = pkgs.callPackage ./pkgs/soularr-go { };
+              novarr = pkgs.callPackage ./pkgs/novarr { };
             })
           )
         );
