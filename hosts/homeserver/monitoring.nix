@@ -73,6 +73,14 @@ in
         (http "Nextcloud" "http://localhost:9200/status.php")
         (http "Novarr" "http://localhost:7575/healthz")
         {
+          name = "Novarr HTTPS";
+          group = "services";
+          url = "https://novarr.$DOMAIN/healthz";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" "[CERTIFICATE_EXPIRATION] > 336h" ];
+          alerts = [ { type = "ntfy"; } ];
+        }
+        {
           name = "Forgejo";
           group = "services";
           url = "http://localhost:3004/user/login";

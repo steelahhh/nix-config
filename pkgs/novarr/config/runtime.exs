@@ -22,7 +22,7 @@ if config_env() == :prod do
     secret_key_base: secret_key_base,
     url: [host: System.get_env("NOVARR_HOST") || "localhost"],
     http: [
-      ip: {0, 0, 0, 0},
+      ip: {127, 0, 0, 1},
       port: String.to_integer(System.get_env("NOVARR_GRID_PORT") || "7575")
     ]
 end

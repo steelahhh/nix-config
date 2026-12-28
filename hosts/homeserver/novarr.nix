@@ -35,8 +35,6 @@ in
     };
   };
 
-  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 7575 ];
-
   services.restic.backups.local.exclude = [
     "/var/lib/novarr/releases"
     "/var/lib/novarr-data/run"

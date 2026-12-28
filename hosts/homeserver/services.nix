@@ -161,7 +161,7 @@ in
           Admin = [
             (httpsApp "Gatus" "status" "gatus.svg" "Service monitoring")
             (app "Forgejo" 3004 "mdi-git" "Git repositories")
-            (app "Novarr" 7575 "mdi-view-grid" "BEAM app launcher")
+            (httpsApp "Novarr" "novarr" "mdi-view-grid" "BEAM app launcher")
           ];
         }
       ];
@@ -241,6 +241,10 @@ in
         @files host files.{$DOMAIN}
         handle @files {
           reverse_proxy 127.0.0.1:9200
+        }
+        @novarr host novarr.{$DOMAIN}
+        handle @novarr {
+          reverse_proxy 127.0.0.1:7575
         }
         handle {
           respond 404

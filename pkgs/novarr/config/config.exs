@@ -30,7 +30,7 @@ config :novarr,
 config :novarr, Novarr.Endpoint,
   url: [host: "localhost"],
   http: [
-    ip: {0, 0, 0, 0},
+    ip: {127, 0, 0, 1},
     port: 7575
   ],
   secret_key_base: secret_key_base,
