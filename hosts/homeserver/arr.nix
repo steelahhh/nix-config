@@ -2,6 +2,28 @@
 let
   netns = config.vpnNamespaces.airvpn;
   netnsPorts = lib.concatMapStringsSep "," (m: toString m.from) netns.portMappings;
+  maxTunnelCheckFailures = 3;
+  airvpnWatchdog = pkgs.writeShellScript "airvpn-watchdog" ''
+    export PATH=${pkgs.coreutils}/bin:${pkgs.systemd}/bin:$PATH
+    export LC_ALL=C
+    STATE_FILE="$STATE_DIRECTORY/consecutive_failures"
+    LAST_RUN=$(systemctl show -p ExecMainStartTimestamp --value vpn-tunnel-check.service)
+    [ -n "$LAST_RUN" ] || exit 0
+    [ $(( $(date +%s) - $(date -d "$LAST_RUN" +%s) )) -lt 900 ] || exit 0
+    case "$(systemctl show -p Result --value vpn-tunnel-check.service)" in
+      success)
+        rm -f "$STATE_FILE"
+        ;;
+      exit-code)
+        FAILURES=$(( $(cat "$STATE_FILE" 2>/dev/null || echo 0) + 1 ))
+        echo "$FAILURES" > "$STATE_FILE"
+        if [ "$FAILURES" -ge ${toString maxTunnelCheckFailures} ]; then
+          systemctl restart airvpn.service
+          rm -f "$STATE_FILE"
+        fi
+        ;;
+    esac
+  '';
 in
 {
   imports = [ ./identities.nix ];
@@ -126,5 +148,21 @@ in
       RestartSec = "5s";
     };
     unitConfig.Upholds = "prowlarr.service slskd.service";
+  };
+  systemd.services.airvpn-watchdog = {
+    description = "Restart the AirVPN namespace after repeated tunnel check failures";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = airvpnWatchdog;
+      StateDirectory = "airvpn-watchdog";
+    };
+  };
+  systemd.timers.airvpn-watchdog = {
+    description = "Poll the vpn-tunnel-check result";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "8m";
+      OnUnitActiveSec = "10m";
+    };
   };
 }
