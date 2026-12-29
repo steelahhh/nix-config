@@ -162,6 +162,7 @@ in
             (httpsApp "Gatus" "status" "gatus.svg" "Service monitoring")
             (app "Forgejo" 3004 "mdi-git" "Git repositories")
             (httpsApp "Novarr" "novarr" "mdi-view-grid" "BEAM app launcher")
+            (httpsApp "Home Assistant" "ha" "mdi-home-assistant" "Home automation")
           ];
         }
       ];
@@ -245,6 +246,10 @@ in
         @novarr host novarr.{$DOMAIN}
         handle @novarr {
           reverse_proxy 127.0.0.1:7575
+        }
+        @ha host ha.{$DOMAIN}
+        handle @ha {
+          reverse_proxy 127.0.0.1:8123
         }
         handle {
           respond 404

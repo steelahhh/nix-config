@@ -80,6 +80,15 @@ in
           conditions = [ "[STATUS] == 200" "[CERTIFICATE_EXPIRATION] > 336h" ];
           alerts = [ { type = "ntfy"; } ];
         }
+        (http "deCONZ" "http://localhost:8090/")
+        {
+          name = "Home Assistant";
+          group = "services";
+          url = "https://ha.$DOMAIN/";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" "[CERTIFICATE_EXPIRATION] > 336h" ];
+          alerts = [ { type = "ntfy"; } ];
+        }
         {
           name = "Forgejo";
           group = "services";
