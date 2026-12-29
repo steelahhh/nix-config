@@ -81,7 +81,10 @@ in
     ports = [ "127.0.0.1:8282:8282" ];
     environment = {
       PUID = "981";
-      PGID = "981";
+      # su-exec drops supplementary groups; PGID must be downloads for /srv/downloads write access
+      PGID = toString config.users.groups.downloads.gid;
+      # umask 002: deliveries must be group-writable so lidarr can remove sources after import
+      UMASK = "002";
       TZ = config.time.timeZone;
     };
     volumes = [
@@ -112,6 +115,7 @@ in
     environmentFiles = [ config.age.secrets.lidarr-env.path ];
   };
   systemd.services.lidarr.unitConfig.RequiresMountsFor = [ "/srv/music" ];
+  systemd.services.lidarr.serviceConfig.SupplementaryGroups = [ "downloads" ];
 
   # VPN-Confinement's portMappings only DNAT in PREROUTING, which host-local traffic skips.
   networking.firewall.extraCommands = ''

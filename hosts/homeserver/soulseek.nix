@@ -50,6 +50,7 @@ in
     vpnNamespace = "airvpn";
   };
   systemd.services.slskd.unitConfig.RequiresMountsFor = [ "/srv/slskd-share" ];
+  systemd.services.slskd.serviceConfig.SupplementaryGroups = [ "downloads" ];
 
   systemd.services.slskd-watchdog = {
     description = "Restart slskd when its Soulseek connection hangs in Disconnecting";

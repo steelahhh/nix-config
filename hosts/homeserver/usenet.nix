@@ -77,6 +77,8 @@
     };
   };
 
+  systemd.services.sabnzbd.serviceConfig.SupplementaryGroups = [ "downloads" ];
+
   networking.firewall.allowedTCPPorts = [
     8080
   ];
