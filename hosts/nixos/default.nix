@@ -15,6 +15,7 @@
   boot.kernelParams = [
     "nvidia.NVreg_TemporaryFilePath=/var/tmp"
     "pm_async=off"
+    "mem_sleep_default=s2idle"
     "ramoops_mem_size=8M"
     "ramoops_console_size=1M"
     "ramoops_record_size=1M"
