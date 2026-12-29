@@ -35,6 +35,37 @@ func (f *fakeController) Approve(albumID int, candidateID string) error {
 	return nil
 }
 
+func TestIndexRendersReviewActions(t *testing.T) {
+	store, err := state.Open(t.TempDir()+"/state.json", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(New(store, &fakeController{}))
+	defer server.Close()
+
+	response, err := http.Get(server.URL + "/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := io.ReadAll(response.Body)
+	response.Body.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := string(body)
+	for _, want := range []string{
+		"/candidates/",
+		"'/approve'",
+		"candidate.reasons",
+		"candidate.username",
+		"candidate.folder",
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("index page missing %q", want)
+		}
+	}
+}
+
 func TestHealthAlbumsRetryAndApprove(t *testing.T) {
 	store, err := state.Open(t.TempDir()+"/state.json", nil)
 	if err != nil {

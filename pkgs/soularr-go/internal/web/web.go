@@ -84,23 +84,70 @@ func (h *Handler) index(w http.ResponseWriter, _ *http.Request) {
 <html><head><meta charset="utf-8"><title>soularr-go</title></head>
 <body><h1>soularr-go</h1><div id="albums">Loading…</div>
 <script>
-fetch('/api/v1/albums').then(r => r.json()).then(rows => {
-  const root = document.getElementById('albums');
+const root = document.getElementById('albums');
+
+function refresh() {
+  fetch('/api/v1/albums').then(r => r.json()).then(render).catch(error => { root.textContent = error.message; });
+}
+
+function render(rows) {
+  root.textContent = '';
   if (!rows.length) { root.textContent = 'No album activity'; return; }
   for (const row of rows) {
     const item = document.createElement('div');
     const title = document.createElement('strong');
     title.textContent = row.artistName + ' — ' + row.albumTitle + ' [' + row.state + ']';
     item.appendChild(title);
+    if (row.state === 'review' && row.selected) {
+      item.appendChild(reviewDetails(row.selected));
+      item.appendChild(actionButton('Approve', '/api/v1/albums/' + row.albumId + '/candidates/' + encodeURIComponent(row.selected.id) + '/approve', item));
+    }
     if (row.state === 'failed' || row.state === 'review') {
-      const retry = document.createElement('button');
-      retry.textContent = 'Retry';
-      retry.onclick = () => fetch('/api/v1/albums/' + row.albumId + '/retry', {method: 'POST'});
-      item.appendChild(retry);
+      item.appendChild(actionButton('Retry', '/api/v1/albums/' + row.albumId + '/retry', item));
     }
     root.appendChild(item);
   }
-}).catch(error => { document.getElementById('albums').textContent = error.message; });
+}
+
+function reviewDetails(candidate) {
+  const details = document.createElement('div');
+  const source = document.createElement('div');
+  source.textContent = candidate.username + ' — ' + candidate.folder + ' (' + candidate.files.length + ' files)';
+  details.appendChild(source);
+  const reasons = document.createElement('ul');
+  for (const reason of candidate.reasons || []) {
+    const entry = document.createElement('li');
+    entry.textContent = reason;
+    reasons.appendChild(entry);
+  }
+  details.appendChild(reasons);
+  return details;
+}
+
+function actionButton(label, url, item) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.onclick = () => {
+    button.disabled = true;
+    fetch(url, {method: 'POST'}).then(response => {
+      if (response.ok) { refresh(); return; }
+      response.json().then(body => {
+        const error = document.createElement('div');
+        error.textContent = body.error || response.statusText;
+        item.appendChild(error);
+        button.disabled = false;
+      });
+    }).catch(error => {
+      const message = document.createElement('div');
+      message.textContent = error.message;
+      item.appendChild(message);
+      button.disabled = false;
+    });
+  };
+  return button;
+}
+
+refresh();
 </script></body></html>`)
 }
 
