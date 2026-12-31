@@ -22,6 +22,7 @@
     ./forgejo.nix
     ./novarr.nix
     ./home-assistant.nix
+    ./wallos.nix
   ];
 
   boot.loader.systemd-boot.enable = true;
