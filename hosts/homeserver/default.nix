@@ -22,6 +22,7 @@
     ./forgejo.nix
     ./novarr.nix
     ./home-assistant.nix
+    ./linkwarden.nix
     ./wallos.nix
   ];
 

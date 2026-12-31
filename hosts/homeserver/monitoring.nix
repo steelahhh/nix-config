@@ -71,6 +71,7 @@ in
         (http "AudioMuse" "http://localhost:8000")
         (http "Glances" "http://localhost:61208/status")
         (http "Nextcloud" "http://localhost:9200/status.php")
+        (http "Linkwarden" "http://localhost:3000/login")
         (http "Wallos" "https://wallos.$DOMAIN/login.php")
         (http "Novarr" "http://localhost:7575/healthz")
         {
@@ -114,6 +115,7 @@ in
         (heartbeat "postgres-dump-immich" "26h")
         (heartbeat "postgres-dump-nextcloud" "26h")
         (heartbeat "postgres-dump-forgejo" "26h")
+        (heartbeat "postgres-dump-linkwarden" "26h")
         (heartbeat "forgejo-backup" "26h")
         (heartbeat "restic-local" "26h")
         (heartbeat "restic-remote" "26h")
@@ -149,6 +151,7 @@ in
     postgresqlBackup-immich = report "jobs_postgres-dump-immich";
     postgresqlBackup-nextcloud = report "jobs_postgres-dump-nextcloud";
     postgresqlBackup-forgejo = report "jobs_postgres-dump-forgejo";
+    postgresqlBackup-linkwarden = report "jobs_postgres-dump-linkwarden";
     forgejo-backup = report "jobs_forgejo-backup";
     restic-backups-local = report "jobs_restic-local";
     restic-backups-remote = report "jobs_restic-remote";

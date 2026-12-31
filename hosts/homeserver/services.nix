@@ -164,6 +164,7 @@ in
             (httpsApp "Novarr" "novarr" "mdi-view-grid" "BEAM app launcher")
             (httpsApp "Home Assistant" "ha" "mdi-home-assistant" "Home automation")
             (httpsApp "Wallos" "wallos" "mdi-credit-card-outline" "Subscriptions")
+            (httpsApp "Linkwarden" "linkwarden" "linkwarden.png" "Bookmarks")
           ];
         }
       ];
@@ -251,6 +252,10 @@ in
         @ha host ha.{$DOMAIN}
         handle @ha {
           reverse_proxy 127.0.0.1:8123
+        }
+        @linkwarden host linkwarden.{$DOMAIN}
+        handle @linkwarden {
+          reverse_proxy 127.0.0.1:3000
         }
         @wallos host wallos.{$DOMAIN}
         handle @wallos {

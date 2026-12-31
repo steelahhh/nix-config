@@ -137,4 +137,11 @@ in
     ];
     armor = true;
   };
+  "linkwarden-env.age" = {
+    publicKeys = [
+      ignis
+      macos
+      homeserver
+    ];
+  };
 }
