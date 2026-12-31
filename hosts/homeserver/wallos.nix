@@ -2,8 +2,8 @@
 {
   systemd.tmpfiles.rules = [
     "d /var/lib/wallos 0775 root users -"
-    "d /var/lib/wallos/db 0775 33 33 -"
-    "d /var/lib/wallos/logos 0775 33 33 -"
+    "d /var/lib/wallos/db 0775 82 82 -"
+    "d /var/lib/wallos/logos 0775 82 82 -"
   ];
 
   virtualisation.oci-containers.containers.wallos = {
