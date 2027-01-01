@@ -133,6 +133,7 @@ in
             (httpsApp "BookOrbit" "books" "bookorbit.png" "Books")
             (httpsApp "AIOStreams" "jellyfin" "jellyfin.svg" "Movies & shows")
             (httpsApp "Remux" "remux" "jellyfin.svg" "Movies & shows")
+            (httpsApp "Yamtrack" "yamtrack" "mdi-chart-timeline" "Media tracking")
             (httpsApp "YT Zero" "yt" "youtube.svg" "YouTube subscriptions")
             (httpsApp "Nextcloud" "files" "mdi-cloud" "Files")
           ];
@@ -260,6 +261,10 @@ in
         @wallos host wallos.{$DOMAIN}
         handle @wallos {
           reverse_proxy localhost:8083
+        }
+        @yamtrack host yamtrack.{$DOMAIN}
+        handle @yamtrack {
+          reverse_proxy 127.0.0.1:8084
         }
         handle {
           respond 404

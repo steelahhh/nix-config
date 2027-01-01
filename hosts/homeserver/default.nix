@@ -24,6 +24,7 @@
     ./home-assistant.nix
     ./linkwarden.nix
     ./wallos.nix
+    ./yamtrack.nix
   ];
 
   boot.loader.systemd-boot.enable = true;

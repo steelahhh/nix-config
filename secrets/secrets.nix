@@ -144,4 +144,11 @@ in
       homeserver
     ];
   };
+  "yamtrack-env.age" = {
+    publicKeys = [
+      ignis
+      macos
+      homeserver
+    ];
+  };
 }

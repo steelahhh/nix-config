@@ -73,6 +73,7 @@ in
         (http "Nextcloud" "http://localhost:9200/status.php")
         (http "Linkwarden" "http://localhost:3000/login")
         (http "Wallos" "https://wallos.$DOMAIN/login.php")
+        (http "Yamtrack" "http://localhost:8084/health/")
         (http "Novarr" "http://localhost:7575/healthz")
         {
           name = "Novarr HTTPS";
