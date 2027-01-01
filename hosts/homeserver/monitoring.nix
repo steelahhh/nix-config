@@ -133,8 +133,39 @@ in
     vpn-tunnel-check = lib.recursiveUpdate (report "jobs_vpn-tunnel") {
       serviceConfig.Type = "oneshot";
       script = ''
-        country="$(${pkgs.iproute2}/bin/ip netns exec airvpn ${pkgs.curl}/bin/curl -fsS --max-time 20 https://ifconfig.co/country-iso)"
-        [ -n "$country" ] && [ "$country" != "NO" ]
+        set -f
+        ip_bin=${pkgs.iproute2}/bin/ip
+        curl_bin=${pkgs.curl}/bin/curl
+        wg_bin=${pkgs.wireguard-tools}/bin/wg
+        date_bin=${pkgs.coreutils}/bin/date
+        head_bin=${pkgs.coreutils}/bin/head
+
+        tunnel_country="$($ip_bin netns exec airvpn $curl_bin -fsS --max-time 20 https://ifconfig.co/country-iso 2>&1)"
+        tunnel_rc=$?
+
+        hs_line="$($ip_bin netns exec airvpn $wg_bin show airvpn0 latest-handshakes 2>&1 | $head_bin -1)"
+        set -- $hs_line
+        hs_ts=$2
+        case "$hs_ts" in
+          ""|*[!0-9]*|0) hs_age=none ;;
+          *) hs_age="$(( $($date_bin +%s) - hs_ts ))s" ;;
+        esac
+
+        set -- $($ip_bin netns exec airvpn $wg_bin show airvpn0 transfer 2>/dev/null)
+        rx=$2
+        tx=$3
+
+        if [ "$tunnel_rc" -eq 0 ] && [ -n "$tunnel_country" ] && [ "$tunnel_country" != "NO" ]; then
+          echo "OK country=$tunnel_country handshake_age=$hs_age rx=$rx tx=$tx"
+          exit 0
+        fi
+
+        echo "FAILED rc=$tunnel_rc country=$tunnel_country handshake_age=$hs_age rx=$rx tx=$tx"
+        echo "handshakes=$hs_line"
+        echo "endpoints=$($ip_bin netns exec airvpn $wg_bin show airvpn0 endpoints 2>&1)"
+        host_country="$($curl_bin -fsS --max-time 10 https://ifconfig.co/country-iso 2>&1)"
+        echo "host_country=$host_country"
+        exit 1
       '';
     };
     nas-mounts-check = lib.recursiveUpdate (report "jobs_nas-mounts") {
