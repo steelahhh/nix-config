@@ -12,6 +12,7 @@
   };
 
   environment.systemPackages = [
+    pkgs.jq
     pkgs.emacs-nox
     pkgs.hyfetch
     pkgs.nixd
@@ -45,7 +46,7 @@
 
   fonts.packages = [
     pkgs.monaspace
-    pkgs.nerd-fonts.monaspace
+    pkgs.nerd-fonts.monaspice
     pkgs.ioskeley-mono.standard
   ];
 

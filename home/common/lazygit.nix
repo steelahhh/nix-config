@@ -19,6 +19,7 @@
           command = "${pkgs.delta}/bin/delta --dark --paging=never";
         }
       ];
+      gui.commitGraphStyle = "classic";
     };
   };
 }
